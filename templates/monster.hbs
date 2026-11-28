@@ -1,24 +1,30 @@
 <div class="ocultos-ficha">
-  <header class="o-cab">
-    <img src="{{actor.img}}" data-action="editImage" data-edit="img" alt="">
-    <div class="o-cab-datos">
-      <input type="text" class="o-nombre" name="name" value="{{actor.name}}" placeholder="Nombre del monstruo">
-    </div>
-  </header>
-
   <div class="o-grid2">
     <div class="o-panel">
-      <h3>Descripción</h3>
+      <h3>Monstruo</h3>
+      <label>Nombre del monstruo</label><input type="text" name="name" value="{{actor.name}}" placeholder="Nombre del monstruo">
+      <label>Avatar</label>
+      <div class="o-avatar"><img src="{{actor.img}}" data-action="editarImagen" data-edit="img" title="Cambiar imagen" alt=""></div>
+      <label>Descripción</label>
       <textarea name="system.descripcion" placeholder="Aspecto, comportamiento, debilidades…">{{system.descripcion}}</textarea>
-      <h3 style="margin-top:12px">Cómo ataca</h3>
-      <textarea name="system.comoAtaca" placeholder="Describe cómo ataca este monstruo…">{{system.comoAtaca}}</textarea>
     </div>
-    <div class="o-panel">
-      <h3>Vida</h3>
-      <div class="o-barra"><div class="o-relleno {{vidaEstado.cls}}" style="width:{{vidaPct}}%"></div><span>{{system.vida.value}}/{{system.vida.max}} · {{vidaEstado.label}}</span></div>
-      <div class="o-fila"><label>Vida actual</label><input type="number" min="0" name="system.vida.value" value="{{system.vida.value}}"></div>
-      <div class="o-fila"><label>Vida máxima</label><input type="number" min="1" name="system.vida.max" value="{{system.vida.max}}"></div>
-      <div class="o-fila"><label>Iniciativa (bono)</label><input type="number" name="system.iniciativa" value="{{system.iniciativa}}"></div>
+    <div class="o-col">
+      <div class="o-panel">
+        <h3>Vida</h3>
+        <div class="o-barra"><div class="o-relleno {{vidaEstado.cls}}" style="width:{{vidaPct}}%"></div><span>{{system.vida.value}}/{{system.vida.max}} · {{vidaEstado.label}}</span></div>
+        <div class="o-vida-ctl">
+          <button type="button" class="o-btn peligro" data-action="ajusteVida" data-signo="-1">− Daño</button>
+          <input type="number" min="0" class="o-vida-delta" placeholder="Cantidad">
+          <button type="button" class="o-btn ok" data-action="ajusteVida" data-signo="1">+ Curar</button>
+        </div>
+        <div class="o-fila"><label>Vida actual</label><input type="number" min="0" name="system.vida.value" value="{{system.vida.value}}"></div>
+        <div class="o-fila"><label>Vida máxima</label><input type="number" min="1" name="system.vida.max" value="{{system.vida.max}}"></div>
+        <div class="o-fila"><label>Iniciativa (bono)</label><input type="number" name="system.iniciativa" value="{{system.iniciativa}}"></div>
+      </div>
+      <div class="o-panel">
+        <h3>Cómo ataca</h3>
+        <textarea name="system.comoAtaca" placeholder="Describe cómo ataca este monstruo…">{{system.comoAtaca}}</textarea>
+      </div>
     </div>
   </div>
 
@@ -28,7 +34,7 @@
     {{#if system.usaArmas}}
     <div data-lista="armas">
       {{#each armas}}
-      <div class="fila o-arma">
+      <div class="fila o-arma mon">
         <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre del arma">
         <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
         <span class="o-lect">+{{bono}}</span>
