@@ -1,0 +1,63 @@
+<div class="ocultos-ficha">
+  <header class="o-cab">
+    <img src="{{actor.img}}" data-action="editImage" data-edit="img" alt="">
+    <div class="o-cab-datos">
+      <input type="text" class="o-nombre" name="name" value="{{actor.name}}" placeholder="Nombre del monstruo">
+    </div>
+  </header>
+
+  <div class="o-grid2">
+    <div class="o-panel">
+      <h3>Descripción</h3>
+      <textarea name="system.descripcion" placeholder="Aspecto, comportamiento, debilidades…">{{system.descripcion}}</textarea>
+      <h3 style="margin-top:12px">Cómo ataca</h3>
+      <textarea name="system.comoAtaca" placeholder="Describe cómo ataca este monstruo…">{{system.comoAtaca}}</textarea>
+    </div>
+    <div class="o-panel">
+      <h3>Vida</h3>
+      <div class="o-barra"><div class="o-relleno {{vidaEstado.cls}}" style="width:{{vidaPct}}%"></div><span>{{system.vida.value}}/{{system.vida.max}} · {{vidaEstado.label}}</span></div>
+      <div class="o-fila"><label>Vida actual</label><input type="number" min="0" name="system.vida.value" value="{{system.vida.value}}"></div>
+      <div class="o-fila"><label>Vida máxima</label><input type="number" min="1" name="system.vida.max" value="{{system.vida.max}}"></div>
+      <div class="o-fila"><label>Iniciativa (bono)</label><input type="number" name="system.iniciativa" value="{{system.iniciativa}}"></div>
+    </div>
+  </div>
+
+  <div class="o-panel">
+    <h3>Armas</h3>
+    <label class="ck"><input type="checkbox" name="system.usaArmas" {{#if system.usaArmas}}checked{{/if}}> Usa armas</label>
+    {{#if system.usaArmas}}
+    <div data-lista="armas">
+      {{#each armas}}
+      <div class="fila o-arma">
+        <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre del arma">
+        <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
+        <span class="o-lect">+{{bono}}</span>
+        <span class="o-acc">
+          <button type="button" class="o-btn rosa" data-action="tirarArma" data-index="{{index}}" title="Tirar ataque">🗡️</button>
+          <button type="button" class="o-btn peligro" data-action="delFila" data-lista="armas" data-index="{{index}}">✕</button>
+        </span>
+      </div>
+      {{/each}}
+    </div>
+    <button type="button" class="o-add" data-action="addFila" data-lista="armas">+ Añadir arma</button>
+    {{/if}}
+  </div>
+
+  <div class="o-panel">
+    <h3>Atacar</h3>
+    <p class="o-sub">Tiradas predefinidas. Escribe nombre y fórmula (ej. 3d10 + 5) y pulsa Tirar: el resultado sale en el chat.</p>
+    <div data-lista="tiradas">
+      {{#each tiradas}}
+      <div class="fila o-tirada">
+        <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre (ej. Zarpazo)">
+        <input type="text" data-campo="formula" value="{{formula}}" placeholder="3d10 + 5">
+        <span class="o-acc">
+          <button type="button" class="o-btn oro" data-action="tirarLibre" data-index="{{index}}">🎲 Tirar</button>
+          <button type="button" class="o-btn peligro" data-action="delFila" data-lista="tiradas" data-index="{{index}}">✕</button>
+        </span>
+      </div>
+      {{/each}}
+    </div>
+    <button type="button" class="o-add" data-action="addFila" data-lista="tiradas">+ Añadir tirada</button>
+  </div>
+</div>

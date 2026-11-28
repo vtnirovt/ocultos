@@ -1,0 +1,5 @@
+{
+  "TYPES": {
+    "Actor": { "pj": "Personaje", "npc": "NPC", "monstruo": "Monstruo" }
+  }
+}

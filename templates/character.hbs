@@ -1,0 +1,167 @@
+<div class="ocultos-ficha">
+  <header class="o-cab">
+    <img src="{{actor.img}}" data-action="editImage" data-edit="img" alt="">
+    <div class="o-cab-datos">
+      <input type="text" class="o-nombre" name="name" value="{{actor.name}}" placeholder="Nombre del personaje">
+      <input type="text" name="system.concepto" value="{{system.concepto}}" maxlength="60" placeholder="Concepto (máx. 4 palabras)">
+    </div>
+    <button type="button" class="o-btn oro" data-action="tirarDialogo">🎲 Tirar 3d10</button>
+  </header>
+
+  <nav class="o-tabs">
+    <a data-action="tab" data-tab="personaje" class="{{#if tabs.personaje}}activa{{/if}}">Personaje</a>
+    <a data-action="tab" data-tab="lore" class="{{#if tabs.lore}}activa{{/if}}">Lore</a>
+    <a data-action="tab" data-tab="combate" class="{{#if tabs.combate}}activa{{/if}}">Combate</a>
+    <a data-action="tab" data-tab="lazos" class="{{#if tabs.lazos}}activa{{/if}}">Lazos</a>
+    <a data-action="tab" data-tab="diario" class="{{#if tabs.diario}}activa{{/if}}">Diario</a>
+  </nav>
+
+  {{!-- ============ PERSONAJE ============ --}}
+  <section class="o-tab {{#if tabs.personaje}}activa{{/if}}">
+    <div class="o-grid2">
+      <div class="o-panel">
+        <h3>Datos</h3>
+        <label>Jugador</label><input type="text" name="system.jugador" value="{{system.jugador}}">
+        <label>Edad</label><input type="text" name="system.edad" value="{{system.edad}}">
+        <label>Raza</label><input type="text" name="system.raza" value="{{system.raza}}" placeholder="Linaje / origen (narrativo, sin bonos)">
+      </div>
+      <div class="o-panel">
+        <h3>Improntas <span class="o-tag">+3</span></h3>
+        <p class="o-sub">3 fijas para siempre. Dan +3 a la tirada cuando encajan con la escena.</p>
+        <input type="text" name="system.impronta1" value="{{system.impronta1}}" placeholder="Impronta 1">
+        <input type="text" name="system.impronta2" value="{{system.impronta2}}" placeholder="Impronta 2">
+        <input type="text" name="system.impronta3" value="{{system.impronta3}}" placeholder="Impronta 3">
+      </div>
+    </div>
+
+    <div class="o-panel">
+      <h3>Atributos <span class="o-tag">Iniciativa {{system.iniciativa}}</span></h3>
+      <div class="o-attrs">
+        {{#each atributos}}
+        <div class="o-attr">
+          <div class="o-attr-ico">{{icon}}</div>
+          <div class="o-attr-nom">{{key}}</div>
+          <input type="number" min="0" name="system.atributos.{{key}}" value="{{value}}">
+          <span class="o-mod">{{mod}}</span>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="o-grid2">
+      <div class="o-panel">
+        <h3>Vida</h3>
+        <div class="o-barra"><div class="o-relleno {{vidaEstado.cls}}" style="width:{{vidaPct}}%"></div><span>{{system.vida.value}}/{{system.vida.max}} · {{vidaEstado.label}}</span></div>
+        <div class="o-fila"><label>Vida actual</label><input type="number" min="0" max="100" name="system.vida.value" value="{{system.vida.value}}"></div>
+      </div>
+      <div class="o-panel">
+        <h3>Eco y Degradación</h3>
+        <div class="o-fila"><label>Puntos de Eco (3/partida)</label><input type="number" min="0" name="system.eco" value="{{system.eco}}"></div>
+        <div class="o-fila"><label>Degradación (0–10)</label><input type="number" min="0" max="10" name="system.degradacion" value="{{system.degradacion}}"></div>
+        <span class="o-fase">{{system.faseDegradacion}}</span>
+        <p class="o-sub">Cada punto: +1 a un atributo a cambio de −2 en uno o −1 en dos.</p>
+      </div>
+    </div>
+
+    <div class="o-grid2">
+      <div class="o-panel">
+        <h3>Arcano</h3>
+        <textarea name="system.arcanoDescripcion" placeholder="De dónde nace, qué representa y cómo se manifiesta.">{{system.arcanoDescripcion}}</textarea>
+        <div class="o-fila"><label>Puntos Arcanos (3/partida)</label><input type="number" min="0" name="system.arcanoPuntos" value="{{system.arcanoPuntos}}"></div>
+      </div>
+      <div class="o-panel">
+        <h3>EXP</h3>
+        <input type="number" min="0" name="system.exp" value="{{system.exp}}">
+        <h3 style="margin-top:12px">Aspectos temporales</h3>
+        <p class="o-sub">Hasta 5, disponibles máx. 1 partida.</p>
+        <input type="text" name="system.aspecto1" value="{{system.aspecto1}}">
+        <input type="text" name="system.aspecto2" value="{{system.aspecto2}}">
+        <input type="text" name="system.aspecto3" value="{{system.aspecto3}}">
+        <input type="text" name="system.aspecto4" value="{{system.aspecto4}}">
+        <input type="text" name="system.aspecto5" value="{{system.aspecto5}}">
+      </div>
+    </div>
+
+    <div class="o-panel">
+      <h3>Condiciones</h3>
+      <p class="o-sub">Enfermedad/discapacidad y el −X al atributo que afecta. Una por línea.</p>
+      <textarea name="system.condiciones">{{system.condiciones}}</textarea>
+    </div>
+  </section>
+
+  {{!-- ============ LORE ============ --}}
+  <section class="o-tab {{#if tabs.lore}}activa{{/if}}">
+    <div class="o-panel">
+      <h3>Historia</h3>
+      <p class="o-sub">Origen, motivaciones, secretos, relación con su Arcano.</p>
+      <textarea class="o-grande" name="system.historia">{{system.historia}}</textarea>
+    </div>
+    <div class="o-panel">
+      <h3>Hitos</h3>
+      <p class="o-sub">Momentos que marcan un antes y un después. Uno por línea.</p>
+      <textarea name="system.hitos">{{system.hitos}}</textarea>
+    </div>
+  </section>
+
+  {{!-- ============ COMBATE ============ --}}
+  <section class="o-tab {{#if tabs.combate}}activa{{/if}}">
+    <div class="o-panel">
+      <h3>Armas</h3>
+      <div class="o-cab-arma"><span>Nombre</span><span>Categoría</span><span>Atributo</span><span>Bono</span><span></span></div>
+      <div data-lista="armas">
+        {{#each armas}}
+        <div class="fila o-arma">
+          <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre del arma">
+          <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
+          <span class="o-lect">{{atributo}}</span>
+          <span class="o-lect">+{{bono}}</span>
+          <span class="o-acc">
+            <button type="button" class="o-btn rosa" data-action="tirarArma" data-index="{{index}}" title="Tirar ataque">🗡️</button>
+            <button type="button" class="o-btn peligro" data-action="delFila" data-lista="armas" data-index="{{index}}">✕</button>
+          </span>
+        </div>
+        {{/each}}
+      </div>
+      <button type="button" class="o-add" data-action="addFila" data-lista="armas">+ Añadir arma</button>
+    </div>
+    <div class="o-grid2">
+      <div class="o-panel">
+        <h3>Tu turno</h3>
+        <p class="o-ref"><b>Acción</b> — realizas una acción principal.<br><b>Movimiento</b> — te desplazas durante tu turno.<br><b>Reacción</b> — la usas en tu turno o la reservas para el turno de otro.</p>
+      </div>
+      <div class="o-panel">
+        <h3>Ataques</h3>
+        <p class="o-ref"><b>Con arma:</b> 3d10 + atributo relevante + bono del arma, contra la defensa del objetivo.<br><b>Con Arcano:</b> atacante 3d10 + Voluntad, contra defensor 3d10 + Resistencia.</p>
+      </div>
+    </div>
+  </section>
+
+  {{!-- ============ LAZOS ============ --}}
+  <section class="o-tab {{#if tabs.lazos}}activa{{/if}}">
+    <div class="o-panel">
+      <h3>Lazos <span class="o-tag">máx. 5</span></h3>
+      <p class="o-sub">Los vínculos más importantes. Cada 100 LP sube 1 nivel (máx. 5).</p>
+      {{#each lazos}}
+      <div class="o-lazo">
+        <div class="o-lazo-top">
+          <input type="text" name="system.lazos.{{key}}.nombre" value="{{nombre}}" placeholder="Nombre del vínculo">
+          <span class="o-corazones">{{#each hearts}}<span class="o-corazon {{#if this}}on{{/if}}">♥</span>{{/each}} <small>Nivel {{nivel}}</small></span>
+        </div>
+        <div class="o-lazo-campos">
+          <input type="text" name="system.lazos.{{key}}.concepto" value="{{concepto}}" placeholder="Cómo percibes esta relación">
+          <input type="number" min="0" name="system.lazos.{{key}}.lp" value="{{lp}}" title="LP totales">
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </section>
+
+  {{!-- ============ DIARIO ============ --}}
+  <section class="o-tab {{#if tabs.diario}}activa{{/if}}">
+    <div class="o-panel">
+      <h3>Diario</h3>
+      <p class="o-sub">Sucesos importantes de cada sesión, con su fecha.</p>
+      <textarea class="o-grande" name="system.diario">{{system.diario}}</textarea>
+    </div>
+  </section>
+</div>
