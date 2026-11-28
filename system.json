@@ -3,14 +3,51 @@
   "title": "Ocultos",
   "description": "Sistema de rol OCULTOS: fichas de personaje, NPC y monstruo.",
   "version": "1.0.0",
-  "compatibility": { "minimum": "14", "verified": "14.371" },
-  "authors": [{ "name": "Ocultos" }],
-  "esmodules": ["module/ocultos.mjs"],
-  "styles": ["styles/ocultos.css"],
-  "languages": [{ "lang": "es", "name": "Español", "path": "lang/es.json" }],
-  "documentTypes": { "Actor": { "pj": {}, "npc": {}, "monstruo": {} } },
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "authors": [
+    {
+      "name": "Ocultos"
+    }
+  ],
+  "esmodules": [
+    "module/ocultos.mjs"
+  ],
+  "styles": [
+    "styles/ocultos.css"
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "pj": {},
+      "npc": {},
+      "monstruo": {}
+    }
+  },
   "primaryTokenAttribute": "vida",
   "url": "https://github.com/__REPO__",
   "manifest": "https://github.com/__REPO__/releases/latest/download/system.json",
-  "download": "https://github.com/__REPO__/releases/latest/download/system.zip"
+  "download": "https://github.com/__REPO__/releases/latest/download/system.zip",
+  "relationships": {
+    "recommends": [
+      {
+        "id": "dice-so-nice",
+        "type": "module",
+        "reason": "Dados 3D animados y personalizables para las tiradas de 3d10."
+      },
+      {
+        "id": "the-best-token-generator",
+        "type": "module",
+        "reason": "Crea tokens a partir del retrato del personaje."
+      }
+    ]
+  }
 }
