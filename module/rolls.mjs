@@ -1,3 +1,7 @@
+import { tarjetaTirada } from "./tarjeta.mjs";
+
+export const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 /**
  * Valor de una tirada general de 3d10 según el manual:
  *  - cualquier triple: se suman los tres dados;
@@ -20,31 +24,20 @@ export function reglaDados(dados) {
   return "valor central";
 }
 
-/** 3d10 cuyo total es el valor de dados del manual + un modificador (options.mod). */
-export class CentralRoll extends foundry.dice.Roll {
-  async _evaluate(options = {}) {
-    await super._evaluate(options);
-    this._total = valorDados(CentralRoll.valores(this)) + (Number(this.options.mod) || 0);
-    return this;
-  }
-  static valores(roll) {
-    return roll.dice[0].results.filter(r => r.active !== false).map(r => r.result);
-  }
-}
-
-/** Iniciativa: 3d10 central + DES + VOL (o el bono del monstruo). */
-export class OcultosCombatant extends foundry.documents.Combatant {
-  getInitiativeRoll() {
-    const ini = Number(this.actor?.system?.iniciativa) || 0;
-    return new CentralRoll("3d10", {}, { mod: ini });
-  }
+/** Posiciones de los dados que cuentan para el valor (para resaltarlos en la tarjeta). */
+export function indicesUsados(d) {
+  if (d.length !== 3) return new Set(d.map((_, i) => i));
+  const o = [...d].sort((a, b) => a - b);
+  if (o[0] === o[2]) return new Set([0, 1, 2]);
+  const par = o[0] === o[1] ? o[0] : o[1] === o[2] ? o[1] : null;
+  if (par !== null && par >= 6 && par <= 9) return new Set(d.map((v, i) => (v === par ? i : -1)).filter(i => i >= 0));
+  return new Set([d.indexOf(o[1])]);
 }
 
 /** ¿Se puede gastar un Punto de Eco para repetir? No con triples ni doble 10 (tabla del manual). */
 export function ecoPermitido(dados) {
-  const c = n => dados.filter(d => d === n).length;
   const triple = new Set(dados).size === 1;
-  return !(triple || c(10) === 2);
+  return !(triple || dados.filter(d => d === 10).length === 2);
 }
 
 /** Resultados: triple 1, doble 1, no llega, llega, supera, doble 10, triple 10. */
@@ -58,4 +51,34 @@ export function clasificar(dados, total, dificultad = null) {
   if (total < dificultad) return { cls: "nollega", texto: "No llega" };
   if (total <= dificultad + 5) return { cls: "llega", texto: "Llega" };
   return { cls: "supera", texto: "Supera" };
+}
+
+/** 3d10 cuyo total es el valor de dados del manual + un modificador (options.mod). */
+export class CentralRoll extends foundry.dice.Roll {
+  async _evaluate(options = {}) {
+    await super._evaluate(options);
+    this._total = valorDados(CentralRoll.valores(this)) + (Number(this.options.mod) || 0);
+    return this;
+  }
+  static valores(roll) {
+    return roll.dice[0].results.filter(r => r.active !== false).map(r => r.result);
+  }
+  /** Tarjeta propia también para las tiradas que crea Foundry (p. ej. la iniciativa). */
+  async render({ flavor, template, isPrivate = false } = {}) {
+    if (isPrivate) return super.render({ flavor, template, isPrivate });
+    if (!this._evaluated) await this.evaluate();
+    const dados = CentralRoll.valores(this);
+    return tarjetaTirada({
+      titulo: flavor || "Tirada de 3d10", total: this.total, dados, usados: indicesUsados(dados),
+      modificador: Number(this.options.mod) || 0, res: clasificar(dados, this.total, null), regla: reglaDados(dados)
+    });
+  }
+}
+
+/** Iniciativa: 3d10 (regla del manual) + DES + VOL (o el bono del monstruo). */
+export class OcultosCombatant extends foundry.documents.Combatant {
+  getInitiativeRoll() {
+    const ini = Number(this.actor?.system?.iniciativa) || 0;
+    return new CentralRoll("3d10", {}, { mod: ini });
+  }
 }

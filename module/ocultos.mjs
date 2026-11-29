@@ -2,8 +2,9 @@ import { CharacterData, MonsterData, ATTRS } from "./data.mjs";
 import { OcultosActor } from "./actor.mjs";
 import { CentralRoll, OcultosCombatant } from "./rolls.mjs";
 import { CharacterSheet, MonsterSheet } from "./sheets.mjs";
-import { montarPanel, repintarPaneles } from "./chatpanel.mjs";
+import { repintarPaneles, abrirHerramientas, insertarBotonSidebar, botonFlotanteSiHaceFalta } from "./chatpanel.mjs";
 import { revisarAviso } from "./combate.mjs";
+import { iniciarEfectos } from "./efectos.mjs";
 
 Hooks.once("init", () => {
   CONFIG.Actor.documentClass = OcultosActor;
@@ -11,6 +12,19 @@ Hooks.once("init", () => {
   CONFIG.Dice.rolls.push(CentralRoll);
   CONFIG.Combatant.documentClass = OcultosCombatant;
   CONFIG.Combat.initiative = { formula: "3d10", decimals: 0 };
+
+  game.settings.register("ocultos", "tema", {
+    name: "Tema visual OCULTOS",
+    hint: "Aplica los colores y tipografías del sistema a la interfaz de Foundry (solo en tu navegador).",
+    scope: "client", config: true, type: Boolean, default: true,
+    onChange: v => document.body.classList.toggle("ocultos-tema", v)
+  });
+
+  game.settings.register("ocultos", "efectos", {
+    name: "Efectos de pantalla en las tiradas",
+    hint: "Llamas y sangre en un Caos, brillo rojo en una Pifia, verde en un Éxito y luz dorada en un Milagro (solo en tu navegador).",
+    scope: "client", config: true, type: Boolean, default: true
+  });
 
   const { DocumentSheetConfig } = foundry.applications.apps;
   DocumentSheetConfig.registerSheet(foundry.documents.Actor, "ocultos", CharacterSheet, {
@@ -21,8 +35,8 @@ Hooks.once("init", () => {
   });
 });
 
-// Panel de tirada integrado en el chat.
-Hooks.on("renderChatLog", (app, element) => montarPanel(app, element));
+// Botón de herramientas junto a las pestañas de la barra lateral.
+Hooks.on("renderSidebar", (app, element) => insertarBotonSidebar(element));
 for (const h of ["createActor", "updateActor", "deleteActor"]) Hooks.on(h, () => repintarPaneles());
 
 // Los jugadores solo pueden crear fichas de personaje.
@@ -53,3 +67,12 @@ for (const h of ["createCombat", "updateCombat", "deleteCombat", "createCombatan
   Hooks.on(h, () => revisarAviso());
 }
 Hooks.once("ready", () => revisarAviso());
+
+Hooks.once("ready", () => {
+  document.body.classList.toggle("ocultos-tema", game.settings.get("ocultos", "tema"));
+  game.ocultos = { abrirHerramientas };
+  insertarBotonSidebar(ui.sidebar?.element);
+  setTimeout(botonFlotanteSiHaceFalta, 1500);
+});
+
+iniciarEfectos();

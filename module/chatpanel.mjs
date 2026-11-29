@@ -3,7 +3,7 @@ import { iniciarCombate, agregarACombate, terminarCombate } from "./combate.mjs"
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LS_ACTOR = "ocultos.actorActivo";
-const LS_ABIERTO = "ocultos.panelAbierto";
+const ESTADO = { attrs: new Set(), imps: new Set(), extra: "", dif: "", arma: "0" };
 
 const disponibles = () => game.actors.filter(a => (a.type === "pj" || a.type === "npc") && a.isOwner);
 
@@ -17,7 +17,7 @@ function parseExtra(txt) {
 }
 
 function pintar(panel) {
-  const est = (panel._estado ??= { attrs: new Set(), imps: new Set(), extra: "", dif: "", arma: "0" });
+  const est = ESTADO;
   const lista = disponibles();
   const actor = activo(lista);
   let h = `<summary>🎲 Tirada de 3d10</summary><div class="op-cuerpo">`;
@@ -60,7 +60,7 @@ function pintar(panel) {
 async function onClick(ev, panel) {
   const btn = ev.target.closest("button[data-r]");
   if (!btn) return;
-  const est = panel._estado;
+  const est = ESTADO;
   const actor = activo(disponibles());
   switch (btn.dataset.r) {
     case "tirar": {
@@ -103,7 +103,7 @@ async function onClick(ev, panel) {
 function onChange(ev, panel) {
   const el = ev.target.closest("[data-r]");
   if (!el) return;
-  const est = panel._estado;
+  const est = ESTADO;
   switch (el.dataset.r) {
     case "actor": localStorage.setItem(LS_ACTOR, el.value); est.attrs.clear(); est.imps.clear(); est.arma = "0"; pintar(panel); break;
     case "attr": el.checked ? est.attrs.add(el.value) : est.attrs.delete(el.value); break;
@@ -112,27 +112,80 @@ function onChange(ev, panel) {
   }
 }
 
-/** Inserta el panel de tirada dentro de la pestaña de chat. */
-export function montarPanel(app, element) {
-  const host = element instanceof HTMLElement ? element : app?.element;
-  if (!host) return;
-  host.querySelectorAll(":scope > .ocultos-panel").forEach(e => e.remove());
+function crearPanel() {
   const panel = document.createElement("details");
   panel.className = "ocultos-panel";
-  panel.open = localStorage.getItem(LS_ABIERTO) !== "0";
-  panel.addEventListener("toggle", () => localStorage.setItem(LS_ABIERTO, panel.open ? "1" : "0"));
+  panel.open = true;
   panel.addEventListener("click", ev => onClick(ev, panel));
   panel.addEventListener("change", ev => onChange(ev, panel));
   panel.addEventListener("input", ev => {
     const el = ev.target.closest("[data-r]");
-    if (el?.dataset.r === "extra") panel._estado.extra = el.value;
-    if (el?.dataset.r === "dif") panel._estado.dif = el.value;
+    if (el?.dataset.r === "extra") ESTADO.extra = el.value;
+    if (el?.dataset.r === "dif") ESTADO.dif = el.value;
   });
   panel._pintar = () => pintar(panel);
   pintar(panel);
-  host.prepend(panel);
+  return panel;
 }
 
 export function repintarPaneles() {
   document.querySelectorAll(".ocultos-panel").forEach(p => p._pintar?.());
+}
+
+/** Ventana emergente con la calculadora de tirada y las herramientas del director. */
+class Herramientas extends foundry.applications.api.ApplicationV2 {
+  static DEFAULT_OPTIONS = {
+    id: "ocultos-herramientas",
+    classes: ["ocultos", "ocultos-ventana"],
+    window: { title: "Herramientas OCULTOS", icon: "fa-solid fa-dice-d10", resizable: true },
+    position: { width: 360, height: 640 }
+  };
+  async _renderHTML() { return crearPanel(); }
+  _replaceHTML(result, content) { content.replaceChildren(result); }
+  async close(options) {
+    const r = await super.close(options);
+    marcarBoton(false);
+    return r;
+  }
+}
+
+let ventana = null;
+function marcarBoton(activo) {
+  document.querySelectorAll(".ocultos-tab-btn").forEach(b => b.classList.toggle("activa", activo));
+}
+
+export async function abrirHerramientas() {
+  if (ventana?.rendered) return ventana.close();
+  ventana ??= new Herramientas();
+  await ventana.render({ force: true });
+  marcarBoton(true);
+}
+
+/** Botón junto a las pestañas de la barra lateral (al lado del chat). */
+export function insertarBotonSidebar(root) {
+  if (!(root instanceof HTMLElement) || root.querySelector(".ocultos-tab-btn")) return;
+  const ref = root.querySelector("#sidebar-tabs [data-tab], nav.tabs [data-tab]");
+  if (!ref) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = ("ocultos-tab-btn " + ref.className).replace(/\bactive\b/g, "").replace(/\bfa-[\w-]+/g, "") + " fa-solid fa-dice-d10";
+  btn.dataset.tooltip = "Herramientas OCULTOS";
+  btn.setAttribute("aria-label", "Herramientas OCULTOS");
+  btn.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); abrirHerramientas(); });
+  const li = ref.closest("li");
+  if (li) { const nuevo = document.createElement("li"); nuevo.append(btn); li.parentElement.append(nuevo); }
+  else ref.parentElement.append(btn);
+  document.querySelector(".ocultos-fab")?.remove();
+  marcarBoton(!!ventana?.rendered);
+}
+
+/** Plan B: botón flotante si no se encontró la barra lateral. */
+export function botonFlotanteSiHaceFalta() {
+  if (document.querySelector(".ocultos-tab-btn")) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ocultos-tab-btn ocultos-fab fa-solid fa-dice-d10";
+  b.dataset.tooltip = "Herramientas OCULTOS";
+  b.addEventListener("click", () => abrirHerramientas());
+  document.body.append(b);
 }
