@@ -1,27 +1,29 @@
-import { iniciarCombate, agregarACombate, terminarCombate } from "./combate.mjs";
-
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 
 function crearPanel() {
   const panel = document.createElement("div");
   panel.className = "ocultos-panel";
   panel.innerHTML = `<div class="op-cuerpo">
-    <label>Combate e iniciativa</label>
-    <button type="button" class="op-btn dorado" data-r="ini">⚔ Iniciar combate</button>
-    <button type="button" class="op-btn" data-r="agr">+ Agregar a iniciativa</button>
-    <button type="button" class="op-btn peligro" data-r="fin">🚪 Terminar combate</button>
+    <label>Tabla de dificultades</label>
+    <div class="o-tabla-dif">
+      <div class="t-fila caos"><span>1, 1, 1</span><span>Caos</span></div>
+      <div class="t-fila pifia"><span>1, 1</span><span>Pifia</span></div>
+      <div class="t-fila neutro"><span>−8</span><span>Fácil</span></div>
+      <div class="t-fila neutro"><span>9–15</span><span>Normal</span></div>
+      <div class="t-fila neutro"><span>+16</span><span>Difícil</span></div>
+      <div class="t-fila exito"><span>10, 10</span><span>Éxito</span></div>
+      <div class="t-fila milagro"><span>10, 10, 10</span><span>Milagro</span></div>
+    </div>
     <div class="op-sep"></div>
     <label>Director</label>
     <button type="button" class="op-btn" data-r="exp">+5 EXP a todos los PJ (fin de partida)</button>
     <button type="button" class="op-btn" data-r="nueva">Nueva partida: reiniciar Eco y Arcanos de los PJ</button>
+    <p class="op-sub">Para el combate usa la pestaña Combate de Foundry.</p>
   </div>`;
   panel.addEventListener("click", async ev => {
     const btn = ev.target.closest("button[data-r]");
     if (!btn || !game.user.isGM) return;
     switch (btn.dataset.r) {
-      case "ini": return iniciarCombate();
-      case "agr": return agregarACombate();
-      case "fin": return terminarCombate();
       case "exp": {
         const ok = await DialogV2.confirm({ window: { title: "Fin de partida" }, content: "<p>¿Sumar +5 EXP a todos los personajes de jugador (PJ)?</p>", rejectClose: false });
         if (!ok) return;
@@ -50,7 +52,7 @@ class Herramientas extends ApplicationV2 {
     id: "ocultos-herramientas",
     classes: ["ocultos", "ocultos-ventana"],
     window: { title: "Herramientas OCULTOS · Director", icon: "fa-solid fa-dice-d10", resizable: true },
-    position: { width: 340, height: 460 }
+    position: { width: 340, height: 520 }
   };
   async _renderHTML() { return crearPanel(); }
   _replaceHTML(result, content) { content.replaceChildren(result); }

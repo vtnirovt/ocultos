@@ -4,7 +4,7 @@ import { CentralRoll, OcultosCombatant } from "./rolls.mjs";
 import { CharacterSheet, MonsterSheet } from "./sheets.mjs";
 import { abrirHerramientas, insertarBotonSidebar, botonFlotanteSiHaceFalta } from "./herramientas.mjs";
 import { montarCalculadora, repintarCalculadoras } from "./calc.mjs";
-import { revisarAviso } from "./combate.mjs";
+import { revisarAviso, etiquetarTracker } from "./combate.mjs";
 import { iniciarEfectos } from "./efectos.mjs";
 import { iniciarTarjetasGenericas } from "./chatroll.mjs";
 
@@ -81,3 +81,4 @@ Hooks.once("ready", () => {
 
 iniciarEfectos();
 iniciarTarjetasGenericas();
+Hooks.on("renderCombatTracker", (app, html) => etiquetarTracker(app, html));

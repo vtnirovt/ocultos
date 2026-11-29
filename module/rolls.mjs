@@ -63,22 +63,33 @@ export class CentralRoll extends foundry.dice.Roll {
   static valores(roll) {
     return roll.dice[0].results.filter(r => r.active !== false).map(r => r.result);
   }
-  /** Tarjeta propia también para las tiradas que crea Foundry (p. ej. la iniciativa). */
+  /** Misma tarjeta para las tiradas de 3d10 que crea Foundry (iniciativa, /r 3d10). */
   async render({ flavor, template, isPrivate = false } = {}) {
     if (isPrivate) return super.render({ flavor, template, isPrivate });
     if (!this._evaluated) await this.evaluate();
+    const o = this.options ?? {};
     const dados = CentralRoll.valores(this);
+    const res = clasificar(dados, this.total, null);
     return tarjetaTirada({
-      titulo: flavor || "Tirada de 3d10", total: this.total, dados, usados: indicesUsados(dados),
-      modificador: Number(this.options.mod) || 0, res: clasificar(dados, this.total, null), regla: reglaDados(dados)
+      titulo: o.titulo ?? "Tirada de 3d10", subtitulo: o.subtitulo ?? [],
+      total: this.total, modificador: Number(o.mod) || 0, atributos: o.atributos ?? [],
+      dados, usados: indicesUsados(dados), res, regla: reglaDados(dados),
+      aspecto: ["doble10", "triple10"].includes(res?.cls) ? "Ganas un aspecto temporal" : "No ganas aspecto temporal",
+      eco: ecoPermitido(dados) ? "Puedes gastar 1 Eco para repetir" : "No se puede repetir con Eco"
     });
   }
 }
 
-/** Iniciativa: 3d10 (regla del manual) + DES + VOL (o el bono del monstruo). */
+/**
+ * Iniciativa: 3d10 (regla del manual) + DES + VOL (o el bono del monstruo).
+ * Los PJ nunca cuentan como NPC; los NPC y los monstruos sí (para «Lanzar NPC» del Combat Tracker).
+ */
 export class OcultosCombatant extends foundry.documents.Combatant {
+  get isNPC() { return this.actor?.type !== "pj"; }
+
   getInitiativeRoll() {
-    const ini = Number(this.actor?.system?.iniciativa) || 0;
-    return new CentralRoll("3d10", {}, { mod: ini });
+    const s = this.actor?.system ?? {};
+    const atributos = s.atributos ? [{ k: "DES", v: s.atributos.DES }, { k: "VOL", v: s.atributos.VOL }] : [];
+    return new CentralRoll("3d10", {}, { mod: Number(s.iniciativa) || 0, titulo: "Iniciativa", atributos });
   }
 }

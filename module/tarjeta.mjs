@@ -24,7 +24,7 @@ export function tarjetaTirada({
   const cuerpo = [
     total === null ? "" : `<div class="ot-fila ot-principal"><span>Resultado</span><b class="ot-total">${esc(total)}</b></div>`,
     modificador === null ? "" : fila("Modificador", esc(signo(modificador))),
-    atributos.length ? fila("Atributo", atributos.map(o => esc(`${o.k} ${o.v} ${signo(o.m)}`)).join(" · ")) : "",
+    atributos.length ? fila("Atributo", atributos.map(o => esc(o.m == null ? `${o.k} ${o.v}` : `${o.k} ${o.v} ${signo(o.m)}`)).join(" · ")) : "",
     improntas.length ? fila("Impronta", improntas.map(n => esc(`${n} (+3)`)).join(" · ")) : "",
     extra ? fila("Extra", esc(signo(extra))) : "",
     arma ? fila("Arma", esc(arma)) : "",
