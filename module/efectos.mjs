@@ -8,14 +8,6 @@ const EFECTOS = {
   triple10: { clase: "fx-milagro", texto: "MILAGRO", ms: 5400 }
 };
 
-/** Colores de dados 3D (Dice So Nice) para cada resultado especial. */
-const COLORSETS = {
-  triple1: { name: "ocultos-caos", description: "OCULTOS · Caos", category: "OCULTOS", foreground: "#ffe9b0", background: "#3a0000", outline: "#000000", edge: "#ff4d00", texture: "fire", material: "metal" },
-  doble1: { name: "ocultos-pifia", description: "OCULTOS · Pifia", category: "OCULTOS", foreground: "#ffffff", background: "#a31212", outline: "#2a0000", edge: "#ff2a2a", texture: "none", material: "plastic" },
-  doble10: { name: "ocultos-exito", description: "OCULTOS · Éxito", category: "OCULTOS", foreground: "#ffffff", background: "#1f8f4d", outline: "#06210f", edge: "#7dffb0", texture: "none", material: "plastic" },
-  triple10: { name: "ocultos-milagro", description: "OCULTOS · Milagro", category: "OCULTOS", foreground: "#3a2a00", background: "#e0b84f", outline: "#fff3b0", edge: "#fff3b0", texture: "glitter", material: "metal" }
-};
-
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pendientes = new Map();
 
@@ -83,21 +75,5 @@ export function iniciarEfectos() {
   Hooks.on("diceSoNiceRollComplete", messageId => {
     const cls = pendientes.get(messageId);
     if (cls && pendientes.delete(messageId)) jugar(cls);
-  });
-
-  // Dados 3D: colores propios para cada resultado especial (intento con la API de Dice So Nice).
-  Hooks.once("diceSoNiceReady", dice3d => {
-    try { Object.values(COLORSETS).forEach(c => dice3d.addColorset(c, "no")); }
-    catch (err) { console.warn("OCULTOS | No se pudieron registrar los colores de Dice So Nice", err); }
-  });
-  Hooks.on("diceSoNiceRollStart", (messageId, context) => {
-    try {
-      const die = context?.roll?.dice?.[0];
-      if (!die || die.faces !== 10) return;
-      const dados = die.results.filter(r => r.active !== false).map(r => r.result);
-      if (dados.length !== 3) return;
-      const set = COLORSETS[clasificar(dados, 0, null)?.cls];
-      if (set) die.options.appearance = { ...(die.options.appearance ?? {}), colorset: set.name };
-    } catch (err) { console.warn("OCULTOS | No se pudo colorear los dados 3D", err); }
   });
 }

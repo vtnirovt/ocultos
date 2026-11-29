@@ -12,36 +12,36 @@ export class OcultosActor extends foundry.documents.Actor {
     return super.createDialog(data, createOptions, options);
   }
 
-  async _publicar({ rolls, titulo, total = null, dados = [], usados = null, modificador = null, dificultad = null, res = null, regla = "", desglose = [], notas = [] }) {
-    const content = tarjetaTirada({ titulo, total, dados, usados, modificador, dificultad, res, regla, desglose, notas });
+  async _publicar({ rolls, ...datos }) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
-      rolls, content, sound: CONFIG.sounds.dice,
-      flags: { ocultos: { cls: res?.cls ?? null } }
+      rolls, content: tarjetaTirada(datos), sound: CONFIG.sounds.dice,
+      flags: { ocultos: { cls: datos.res?.cls ?? null } }
     });
   }
 
   /** Tirada estándar: dados + valor del atributo + modificador del atributo + bonos. */
-  async tirar({ etiqueta, atributos = [], improntas = 0, extra = 0, bono = 0, dificultad = null } = {}) {
+  async tirar({ titulo = null, subtitulo = [], atributos = [], improntas = [], extra = 0, bono = 0, armaTxt = null } = {}) {
     const mods = this.system.mods ?? {};
     const atr = this.system.atributos ?? {};
     const detalleAtr = atributos.map(k => ({ k, v: atr[k] ?? 0, m: mods[k] ?? 0 }));
     const modAtr = detalleAtr.reduce((s, o) => s + o.v + o.m, 0);
-    const modTotal = modAtr + improntas * 3 + extra + bono;
+    const nombresImp = improntas.map(n => (this.system[`impronta${n}`] ?? "").trim() || `Impronta ${n}`);
+    const modTotal = modAtr + improntas.length * 3 + extra + bono;
     const roll = new CentralRoll("3d10", {}, { mod: modTotal });
     await roll.evaluate();
     const dados = CentralRoll.valores(roll);
-    const desglose = [];
-    if (detalleAtr.length) desglose.push(`Atributo ${detalleAtr.map(o => `${o.k} ${o.v}${fmt(o.m)}`).join(", ")}`);
-    if (improntas) desglose.push(`Improntas ${fmt(improntas * 3)}`);
-    if (bono) desglose.push(`Arma ${fmt(bono)}`);
-    if (extra) desglose.push(`Extra ${fmt(extra)}`);
-    const notas = this.system.eco !== undefined
-      ? [ecoPermitido(dados) ? "Puedes gastar 1 Eco para repetir" : "No se puede repetir con Eco"] : [];
+    const res = clasificar(dados, roll.total, null);
+    const esPJ = this.system.eco !== undefined;
     await this._publicar({
-      rolls: [roll], titulo: etiqueta ?? this.name, total: roll.total, dados, usados: indicesUsados(dados),
-      modificador: modTotal, dificultad, res: clasificar(dados, roll.total, dificultad),
-      regla: reglaDados(dados), desglose, notas
+      rolls: [roll],
+      titulo: titulo ?? (atributos.length ? atributos.join(" + ") : "Tirada de 3d10"),
+      subtitulo: subtitulo.length ? subtitulo : nombresImp,
+      total: roll.total, modificador: modTotal,
+      atributos: detalleAtr, improntas: nombresImp, extra: extra || null, arma: armaTxt,
+      dados, usados: indicesUsados(dados), res, regla: reglaDados(dados),
+      aspecto: esPJ ? (["doble10", "triple10"].includes(res?.cls) ? "Ganas un aspecto temporal" : "No ganas aspecto temporal") : null,
+      eco: esPJ ? (ecoPermitido(dados) ? "Puedes gastar 1 Eco para repetir" : "No se puede repetir con Eco") : null
     });
   }
 
@@ -55,8 +55,7 @@ export class OcultosActor extends foundry.documents.Actor {
     const ceros = Object.fromEntries(ATTRS.map(k => [k, 0]));
     await this.update({ "system.dadosPool": pool, "system.dadosUsados": true, "system.dadosAsig": [], "system.atributos": ceros });
     await this._publicar({
-      rolls: [roll], titulo: `${this.name} · Atributos (8d10)`, dados: pool,
-      notas: ["Reparte estos resultados entre los atributos"]
+      rolls: [roll], titulo: "Atributos (8d10)", subtitulo: ["Reparte estos resultados entre los atributos"], dados: pool
     });
   }
 
@@ -67,8 +66,8 @@ export class OcultosActor extends foundry.documents.Actor {
     const cat = CATEGORIAS[a.categoria] ?? CATEGORIAS["Melee ligero"];
     const clave = ATTR_CLAVE[cat.atributo];
     await this.tirar({
-      etiqueta: `${this.name} · ${a.nombre || "Arma"}`,
-      atributos: this.system.mods ? [clave] : [], bono: cat.bono
+      titulo: a.nombre || "Arma", subtitulo: ["Ataque con arma"],
+      atributos: this.system.mods ? [clave] : [], bono: cat.bono, armaTxt: `${a.categoria} ${fmt(cat.bono)}`
     });
   }
 
@@ -101,9 +100,10 @@ export class OcultosActor extends foundry.documents.Actor {
       }
     }
     await this._publicar({
-      rolls, titulo: `${this.name} · ${nombre || "Ataque"}`, total, dados: dados3 ?? [],
-      usados: dados3 ? indicesUsados(dados3) : null, modificador: dados3 ? plano : null,
-      res: dados3 ? clasificar(dados3, total, null) : null, regla: dados3 ? reglaDados(dados3) : "", desglose: [partes.join(" ")]
+      rolls, titulo: nombre || "Ataque", subtitulo: [formula.trim()], total,
+      modificador: dados3 ? plano : null, filas: dados3 ? [] : [{ etq: "Detalle", val: partes.join(" ") }],
+      dados: dados3 ?? [], usados: dados3 ? indicesUsados(dados3) : null,
+      res: dados3 ? clasificar(dados3, total, null) : null, regla: dados3 ? reglaDados(dados3) : ""
     });
   }
 }

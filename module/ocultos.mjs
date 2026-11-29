@@ -2,9 +2,11 @@ import { CharacterData, MonsterData, ATTRS } from "./data.mjs";
 import { OcultosActor } from "./actor.mjs";
 import { CentralRoll, OcultosCombatant } from "./rolls.mjs";
 import { CharacterSheet, MonsterSheet } from "./sheets.mjs";
-import { repintarPaneles, abrirHerramientas, insertarBotonSidebar, botonFlotanteSiHaceFalta } from "./chatpanel.mjs";
+import { abrirHerramientas, insertarBotonSidebar, botonFlotanteSiHaceFalta } from "./herramientas.mjs";
+import { montarCalculadora, repintarCalculadoras } from "./calc.mjs";
 import { revisarAviso } from "./combate.mjs";
 import { iniciarEfectos } from "./efectos.mjs";
+import { iniciarTarjetasGenericas } from "./chatroll.mjs";
 
 Hooks.once("init", () => {
   CONFIG.Actor.documentClass = OcultosActor;
@@ -37,7 +39,9 @@ Hooks.once("init", () => {
 
 // Botón de herramientas junto a las pestañas de la barra lateral.
 Hooks.on("renderSidebar", (app, element) => insertarBotonSidebar(element));
-for (const h of ["createActor", "updateActor", "deleteActor"]) Hooks.on(h, () => repintarPaneles());
+// Calculadora de tirada integrada en el chat (jugadores y director).
+Hooks.on("renderChatLog", (app, element) => montarCalculadora(app, element));
+for (const h of ["createActor", "updateActor", "deleteActor"]) Hooks.on(h, () => repintarCalculadoras());
 
 // Los jugadores solo pueden crear fichas de personaje.
 Hooks.on("preCreateActor", actor => {
@@ -76,3 +80,4 @@ Hooks.once("ready", () => {
 });
 
 iniciarEfectos();
+iniciarTarjetasGenericas();
