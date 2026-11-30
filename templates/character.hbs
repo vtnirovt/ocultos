@@ -4,7 +4,6 @@
     <a data-action="cambiarTab" data-tab="lore" class="{{#if tabs.lore}}activa{{/if}}">Lore</a>
     <a data-action="cambiarTab" data-tab="combate" class="{{#if tabs.combate}}activa{{/if}}">Combate</a>
     <a data-action="cambiarTab" data-tab="lazos" class="{{#if tabs.lazos}}activa{{/if}}">Lazos</a>
-    <a data-action="cambiarTab" data-tab="diario" class="{{#if tabs.diario}}activa{{/if}}">Diario</a>
   </nav>
 
   {{!-- ================= PERSONAJE ================= --}}
@@ -112,7 +111,7 @@
         <div class="o-panel o-stat">
           <h3>EXP</h3>
           <div class="o-stat-valor">{{system.exp}}</div>
-          <button type="button" class="o-add" data-action="paso" data-path="system.exp" data-delta="5">+5 por sesión</button>
+          {{#if esGM}}<button type="button" class="o-add" data-action="paso" data-path="system.exp" data-delta="5">+5 por sesión (director)</button>{{/if}}
         </div>
         <div class="o-panel">
           <h3>Aspectos temporales</h3>
@@ -237,23 +236,6 @@
         </div>
       </div>
       {{/each}}
-    </div>
-  </section>
-
-  {{!-- ================= DIARIO ================= --}}
-  <section class="o-tab {{#if tabs.diario}}activa{{/if}}" data-tab="diario">
-    <div class="o-panel o-estrecho">
-      <h3>Diario</h3>
-      <p class="o-sub">Anota los sucesos importantes de cada sesión, con su fecha.</p>
-      <div data-lista="diario">
-        {{#each system.diario}}
-        <div class="fila o-diario">
-          <div class="o-diario-top"><input type="text" data-campo="fecha" value="{{fecha}}" placeholder="Fecha (ej. 12/09/2026)"><button type="button" class="o-btn peligro" data-action="delFila" data-lista="diario" data-index="{{@index}}">✕</button></div>
-          <textarea data-campo="texto" placeholder="Qué pasó en esta entrada…">{{texto}}</textarea>
-        </div>
-        {{/each}}
-      </div>
-      <button type="button" class="o-add" data-action="addFila" data-lista="diario">+ Añadir entrada</button>
     </div>
   </section>
 </div>

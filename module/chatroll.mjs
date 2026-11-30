@@ -1,23 +1,29 @@
 import { tarjetaGenerica } from "./tarjeta.mjs";
-import { CentralRoll } from "./rolls.mjs";
+import { CentralRoll, valorDados } from "./rolls.mjs";
 
 /**
  * Las tiradas por comando (/r 1d100, /r 2d6+3...) usan la misma estructura
  * visual que las tarjetas del sistema.
  */
 export function iniciarTarjetasGenericas() {
-  // «/r 3d10» (con o sin +/- números) usa las reglas de dados del manual, igual que la calculadora.
-  Hooks.on("chatMessage", (chatLog, mensaje) => {
-    const m = String(mensaje).match(/^\/r(?:oll)?\s+(.+)$/i);
-    const mm = m?.[1].match(/^\s*3d10((?:\s*[+-]\s*\d+)*)\s*(?:#\s*(.*))?$/i);
-    if (!mm) return true;
-    const mod = (mm[1].match(/[+-]\s*\d+/g) ?? []).reduce((a, n) => a + parseInt(n.replace(/\s+/g, ""), 10), 0);
-    (async () => {
-      const roll = new CentralRoll("3d10", {}, { mod, titulo: mm[2]?.trim() || "Tirada de 3d10" });
-      await roll.evaluate();
-      await roll.toMessage({ speaker: foundry.documents.ChatMessage.getSpeaker() });
-    })();
-    return false;
+  // Cualquier tirada «3d10» (con o sin +/- números), p. ej. /r 3d10+2, se convierte a la regla
+  // de dados del manual justo antes de crear el mensaje.
+  Hooks.on("preCreateChatMessage", message => {
+    try {
+      const r = message.rolls?.[0];
+      if (!r || r instanceof CentralRoll || message.flags?.ocultos) return;
+      if (!/^3d10([+-]\d+)*$/i.test(String(r.formula).replace(/\s+/g, ""))) return;
+      const dado = r.dice?.[0];
+      if (!dado || dado.faces !== 10) return;
+      const dados = dado.results.filter(x => x.active !== false).map(x => x.result);
+      if (dados.length !== 3) return;
+      const mod = r.total - dados.reduce((a, b) => a + b, 0);
+      const data = r.toJSON();
+      data.class = "CentralRoll";
+      data.options = { ...(data.options ?? {}), mod, titulo: "Tirada de 3d10" };
+      data.total = valorDados(dados) + mod;
+      message.updateSource({ rolls: [JSON.stringify(data)], content: String(data.total) });
+    } catch (err) { console.warn("OCULTOS | No se pudo aplicar la regla de 3d10 al comando", err); }
   });
 
   Hooks.on("renderChatMessageHTML", (message, html) => {

@@ -2,9 +2,7 @@ import { ATTRS, fmt } from "./data.mjs";
 
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LS_ACTOR = "ocultos.actorActivo";
-const POP_ID = "ocultos-calc-pop";
 const ESTADO = { attrs: new Set(), imps: new Set(), extra: "", arma: "0" };
-let oyenteGlobal = false;
 
 const disponibles = () => game.actors.filter(a => (a.type === "pj" || a.type === "npc") && a.isOwner);
 
@@ -64,66 +62,23 @@ function onChange(ev, pop) {
   }
 }
 
-/** Ventana flotante de la calculadora (fuera del chat, para que nada la recorte). */
-function obtenerPop() {
-  let pop = document.getElementById(POP_ID);
-  if (pop) return pop;
-  pop = document.createElement("div");
-  pop.id = POP_ID;
-  pop.className = "ocultos-calc-pop";
-  pop.hidden = true;
-  pop.addEventListener("click", onClick);
-  pop.addEventListener("change", ev => onChange(ev, pop));
-  pop.addEventListener("input", ev => { if (ev.target.dataset?.r === "extra") ESTADO.extra = ev.target.value; });
-  document.body.append(pop);
-  return pop;
-}
+const abiertas = new Set();
 
-function alternar(boton) {
-  const pop = obtenerPop();
-  if (!pop.hidden) { pop.hidden = true; boton.classList.remove("abierta"); return; }
-  pintar(pop);
-  const r = boton.getBoundingClientRect();
-  const ancho = Math.min(Math.max(r.width, 310), window.innerWidth - 16);
-  pop.style.width = `${ancho}px`;
-  pop.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8))}px`;
-  pop.style.bottom = `${window.innerHeight - r.top + 6}px`;
-  pop.hidden = false;
-  boton.classList.add("abierta");
-}
-
-/** Inserta el botón de la calculadora encima del campo de mensaje del chat. */
-export function montarCalculadora(app, element) {
-  const host = element instanceof HTMLElement ? element : app?.element;
-  if (!host) return;
-  host.querySelectorAll(".ocultos-calc").forEach(e => e.remove());
-  const barra = document.createElement("div");
-  barra.className = "ocultos-calc";
-  const boton = document.createElement("button");
-  boton.type = "button";
-  boton.className = "oc-boton";
-  boton.innerHTML = `<span>🎲 Calculadora de tirada</span><i class="oc-flecha">▴</i>`;
-  boton.addEventListener("click", ev => { ev.preventDefault(); alternar(boton); });
-  barra.append(boton);
-  const campo = host.querySelector("#chat-message, textarea[name=message]");
-  const ancla = campo?.closest("form") ?? campo;
-  if (ancla && host.contains(ancla) && ancla !== host) ancla.before(barra);
-  else host.prepend(barra);
-
-  if (!oyenteGlobal) {
-    oyenteGlobal = true;
-    // Se cierra al pulsar fuera.
-    document.addEventListener("pointerdown", ev => {
-      const pop = document.getElementById(POP_ID);
-      if (!pop || pop.hidden) return;
-      if (pop.contains(ev.target) || ev.target.closest(".oc-boton")) return;
-      pop.hidden = true;
-      document.querySelectorAll(".oc-boton").forEach(b => b.classList.remove("abierta"));
-    }, true);
-  }
+/** Contenido de la ventana «Calculadora de tirada». */
+export function crearCalculadora() {
+  const el = document.createElement("div");
+  el.className = "ocultos-calc-win";
+  el.addEventListener("click", onClick);
+  el.addEventListener("change", ev => onChange(ev, el));
+  el.addEventListener("input", ev => { if (ev.target.dataset?.r === "extra") ESTADO.extra = ev.target.value; });
+  abiertas.add(el);
+  pintar(el);
+  return el;
 }
 
 export function repintarCalculadoras() {
-  const pop = document.getElementById(POP_ID);
-  if (pop && !pop.hidden) pintar(pop);
+  for (const el of [...abiertas]) {
+    if (!el.isConnected) { abiertas.delete(el); continue; }
+    pintar(el);
+  }
 }

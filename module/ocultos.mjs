@@ -2,8 +2,8 @@ import { CharacterData, MonsterData, ATTRS } from "./data.mjs";
 import { OcultosActor } from "./actor.mjs";
 import { CentralRoll, OcultosCombatant } from "./rolls.mjs";
 import { CharacterSheet, MonsterSheet } from "./sheets.mjs";
-import { abrirHerramientas, insertarBotonSidebar, botonFlotanteSiHaceFalta } from "./herramientas.mjs";
-import { montarCalculadora, repintarCalculadoras } from "./calc.mjs";
+import { abrirPanel, insertarBotones, botonesFlotantesSiHaceFalta } from "./panels.mjs";
+import { repintarCalculadoras } from "./calc.mjs";
 import { revisarAviso, etiquetarTracker } from "./combate.mjs";
 import { iniciarEfectos } from "./efectos.mjs";
 import { iniciarTarjetasGenericas } from "./chatroll.mjs";
@@ -37,10 +37,8 @@ Hooks.once("init", () => {
   });
 });
 
-// Botón de herramientas junto a las pestañas de la barra lateral.
-Hooks.on("renderSidebar", (app, element) => insertarBotonSidebar(element));
-// Calculadora de tirada integrada en el chat (jugadores y director).
-Hooks.on("renderChatLog", (app, element) => montarCalculadora(app, element));
+// Pestañitas de la barra lateral: calculadora, tabla de dificultades y herramientas (director).
+Hooks.on("renderSidebar", (app, element) => insertarBotones(element));
 for (const h of ["createActor", "updateActor", "deleteActor"]) Hooks.on(h, () => repintarCalculadoras());
 
 // Los jugadores solo pueden crear fichas de personaje.
@@ -54,6 +52,11 @@ Hooks.on("preCreateActor", actor => {
 
 // Atributos fijados: solo el director puede cambiarlos.
 Hooks.on("preUpdateActor", (actor, changes) => {
+  // La EXP solo la puede cambiar el director.
+  if (!game.user.isGM && changes.system?.exp !== undefined && Number(changes.system.exp) !== actor.system?.exp) {
+    ui.notifications.warn("Solo el director de juego puede modificar la EXP.");
+    return false;
+  }
   if (game.user.isGM || !actor.system?.asigFijada) return;
   const sys = changes.system;
   if (!sys) return;
@@ -74,9 +77,9 @@ Hooks.once("ready", () => revisarAviso());
 
 Hooks.once("ready", () => {
   document.body.classList.toggle("ocultos-tema", game.settings.get("ocultos", "tema"));
-  game.ocultos = { abrirHerramientas };
-  insertarBotonSidebar(ui.sidebar?.element);
-  setTimeout(botonFlotanteSiHaceFalta, 1500);
+  game.ocultos = { abrirPanel };
+  insertarBotones(ui.sidebar?.element);
+  setTimeout(botonesFlotantesSiHaceFalta, 1500);
 });
 
 iniciarEfectos();
