@@ -425,3 +425,12 @@ body.ocultos-tema #players, body.ocultos-tema #hotbar { --color-border-dark: #2a
 .ocultos-calc-win { position: static; z-index: auto; max-height: none; overflow: visible; border: none; box-shadow: none; background: transparent; }
 .ocultos-calc-win .oc-cuerpo { padding: 4px 2px 10px; }
 .ocultos-tab-btn.activa { color: #d9b25c; border-color: rgba(217,178,92,.6); }
+
+/* ===== Dados de prueba (director) ===== */
+.op-pruebas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.op-pruebas .op-btn { margin-top: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.op-pruebas .op-btn small { font-size: 10px; font-weight: 400; opacity: .75; }
+.op-pruebas .op-btn.caos { background: rgba(214,69,69,.18); border-color: #ff4d1a; color: #ff8a8a; }
+.op-pruebas .op-btn.pifia { background: #d64545; border-color: #d64545; color: #fff; }
+.op-pruebas .op-btn.exito { background: #3fae6a; border-color: #3fae6a; color: #06210f; }
+.op-pruebas .op-btn.milagro { background: #e0b93f; border-color: #e0b93f; color: #241a00; }

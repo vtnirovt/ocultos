@@ -93,3 +93,12 @@ export class OcultosCombatant extends foundry.documents.Combatant {
     return new CentralRoll("3d10", {}, { mod: Number(s.iniciativa) || 0, titulo: "Iniciativa", atributos });
   }
 }
+
+/** Tirada de prueba del director: 3d10 con dados forzados (para ver tarjetas y efectos). */
+export async function tiradaPrueba(dados, nombre) {
+  const roll = new CentralRoll("3d10", {}, { mod: 0, titulo: `Prueba · ${nombre}`, subtitulo: ["Dados de prueba"] });
+  await roll.evaluate();
+  roll.dice[0].results = dados.map(v => ({ result: v, active: true }));
+  roll._total = valorDados(dados);
+  await roll.toMessage({ speaker: foundry.documents.ChatMessage.getSpeaker() });
+}

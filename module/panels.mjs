@@ -1,4 +1,5 @@
 import { crearCalculadora } from "./calc.mjs";
+import { tiradaPrueba } from "./rolls.mjs";
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -26,11 +27,26 @@ function crearHerramientas() {
     <button type="button" class="op-btn" data-r="exp">+5 EXP a todos los PJ (fin de partida)</button>
     <button type="button" class="op-btn" data-r="nueva">Nueva partida: reiniciar Eco y Arcanos de los PJ</button>
     <p class="op-sub">Para el combate usa la pestaña Combate de Foundry.</p>
+    <div class="op-sep"></div>
+    <label>Dados de prueba</label>
+    <p class="op-sub">Tira 3d10 con resultados fijos para ver la tarjeta y los efectos.</p>
+    <div class="op-pruebas">
+      <button type="button" class="op-btn caos" data-r="prueba" data-dados="1,1,1" data-nombre="Caos">Caos<small>1 · 1 · 1</small></button>
+      <button type="button" class="op-btn pifia" data-r="prueba" data-dados="1,1,7" data-nombre="Pifia">Pifia<small>1 · 1 · 7</small></button>
+      <button type="button" class="op-btn" data-r="prueba" data-dados="4,4,9" data-nombre="Doble 2 a 5">Doble 2–5<small>4 · 4 · 9</small></button>
+      <button type="button" class="op-btn" data-r="prueba" data-dados="7,7,3" data-nombre="Doble 6 a 9">Doble 6–9<small>7 · 7 · 3</small></button>
+      <button type="button" class="op-btn" data-r="prueba" data-dados="5,5,5" data-nombre="Triple">Triple<small>5 · 5 · 5</small></button>
+      <button type="button" class="op-btn" data-r="prueba" data-dados="2,5,8" data-nombre="Normal">Normal<small>2 · 5 · 8</small></button>
+      <button type="button" class="op-btn exito" data-r="prueba" data-dados="10,10,3" data-nombre="Éxito">Éxito<small>10 · 10 · 3</small></button>
+      <button type="button" class="op-btn milagro" data-r="prueba" data-dados="10,10,10" data-nombre="Milagro">Milagro<small>10 · 10 · 10</small></button>
+    </div>
   </div>`;
   panel.addEventListener("click", async ev => {
     const btn = ev.target.closest("button[data-r]");
     if (!btn || !game.user.isGM) return;
     switch (btn.dataset.r) {
+      case "prueba":
+        return tiradaPrueba(btn.dataset.dados.split(",").map(Number), btn.dataset.nombre);
       case "exp": {
         const ok = await DialogV2.confirm({ window: { title: "Fin de partida" }, content: "<p>¿Sumar +5 EXP a todos los personajes de jugador (PJ)?</p>", rejectClose: false });
         if (!ok) return;
@@ -57,7 +73,7 @@ function crearHerramientas() {
 const PANELES = {
   calculadora: { icono: "fa-dice-d20", tooltip: "Calculadora de tirada", titulo: "OCULTOS · Calculadora de tirada", gm: false, ancho: 340, alto: 640, crear: crearCalculadora },
   dificultades: { icono: "fa-table-list", tooltip: "Tabla de dificultades", titulo: "OCULTOS · Tabla de dificultades", gm: false, ancho: 300, alto: 400, crear: crearTabla },
-  herramientas: { icono: "fa-dice-d10", tooltip: "Herramientas OCULTOS (director)", titulo: "OCULTOS · Herramientas del director", gm: true, ancho: 340, alto: 280, crear: crearHerramientas }
+  herramientas: { icono: "fa-dice-d10", tooltip: "Herramientas OCULTOS (director)", titulo: "OCULTOS · Herramientas del director", gm: true, ancho: 340, alto: 560, crear: crearHerramientas }
 };
 
 class PanelVentana extends ApplicationV2 {
