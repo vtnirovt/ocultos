@@ -472,3 +472,6 @@ textarea.o-auto { resize: none; overflow: hidden; min-height: 34px; margin: 0; f
 .o-panel.o-flex { display: flex; flex-direction: column; }
 .o-panel.o-flex textarea { flex: 1 1 auto; min-height: 90px; }
 .o-layout { margin-bottom: 12px; }
+
+/* ===== Imágenes: se adaptan para caber enteras en su casilla ===== */
+.o-avatar img { object-fit: contain; object-position: center; }

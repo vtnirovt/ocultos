@@ -305,6 +305,8 @@ export class CharacterSheet extends OcultosSheet {
         ? (game.user.isGM ? "Atributos fijados (como director puedes editarlos)." : "Atributos fijados. Solo el director de juego puede habilitarlos de nuevo.")
         : modoDados ? "Asigna cada resultado de los dados a un atributo: arrástralo, o tócalo y luego toca el atributo."
         : "Reparte 35 puntos entre los 8 atributos (mínimo 1 cada uno), o tira 8d10 una sola vez y asigna los resultados.",
+      // Sin imagen por defecto: se ignora el icono genérico de Foundry.
+      imagenCompleta: /mystery-man\.svg$/i.test(s.imagenCompleta ?? "") ? "" : (s.imagenCompleta ?? "").trim(),
       puedeRodar: !modoDados, resumen: this._resumen(), extraTxt: this.extraTxt,
       improntas: [1, 2, 3].map(n => ({ n, texto: s[`impronta${n}`], sel: this.selImps.has(n) })),
       atributos: ATTRS.map((k, i) => ({
