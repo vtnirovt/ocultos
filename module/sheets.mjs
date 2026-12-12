@@ -11,6 +11,12 @@ const FILA_NUEVA = {
   diario: { fecha: "", texto: "" }
 };
 
+const parseExtra = txt => (String(txt || "").replace(/−/g, "-").match(/[+-]?\d+/g) || []).reduce((a, n) => a + parseInt(n, 10), 0);
+
+/** Los cuadros de texto de las listas crecen hacia abajo según el contenido. */
+const ajustar = t => { t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; };
+const ajustarAuto = root => root?.querySelectorAll("textarea.o-auto").forEach(ajustar);
+
 const confirmar = (titulo, html) =>
   foundry.applications.api.DialogV2.confirm({ window: { title: titulo }, content: html, rejectClose: false });
 
@@ -39,6 +45,7 @@ class OcultosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.tabActiva = tab;
     this.element.querySelectorAll(".o-tab").forEach(s => s.classList.toggle("activa", s.dataset.tab === tab));
     this.element.querySelectorAll(".o-tabs a").forEach(a => a.classList.toggle("activa", a.dataset.tab === tab));
+    ajustarAuto(this.element);
   }
 
   static async onEditarImagen(event, target) {
@@ -89,6 +96,8 @@ class OcultosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Las listas se guardan enteras: sus campos no tienen "name". */
   _onRender(context, options) {
     super._onRender(context, options);
+    this.element.querySelectorAll("textarea.o-auto").forEach(t => t.addEventListener("input", () => ajustar(t)));
+    ajustarAuto(this.element);
     this.element.querySelectorAll("div[data-lista]").forEach(cont => {
       cont.addEventListener("change", ev => {
         ev.stopPropagation();
@@ -126,6 +135,10 @@ export class CharacterSheet extends OcultosSheet {
   static DEFAULT_OPTIONS = {
     actions: {
       toggleEco: CharacterSheet.onToggleEco,
+      marcarAtributo: CharacterSheet.onMarcarAtributo,
+      marcarImpronta: CharacterSheet.onMarcarImpronta,
+      tirarAtributo: CharacterSheet.onTirarAtributo,
+      tirarSeleccion: CharacterSheet.onTirarSeleccion,
       quitarImagenCompleta: CharacterSheet.onQuitarImagenCompleta,
       ajustarLp: CharacterSheet.onAjustarLp,
       tirarAtributos: CharacterSheet.onTirarAtributos,
@@ -138,6 +151,49 @@ export class CharacterSheet extends OcultosSheet {
   static PARTS = { form: { template: "systems/ocultos/templates/character.hbs" } };
 
   dadoSel = null;
+  selAttrs = new Set();
+  selImps = new Set();
+  extraTxt = "";
+
+  /* ---------- Tiradas desde la ficha ---------- */
+  _resumen() {
+    const a = ATTRS.filter(k => this.selAttrs.has(k));
+    const i = this.selImps.size;
+    return (a.length ? a.join(" + ") : "Sin atributo") + (i ? ` · ${i} impronta${i > 1 ? "s" : ""}` : "");
+  }
+  _refrescarMarcas() {
+    this.element.querySelectorAll(".o-attr[data-key]").forEach(c => {
+      const on = this.selAttrs.has(c.dataset.key);
+      c.classList.toggle("sel", on);
+      const m = c.querySelector(".o-mark");
+      if (m) { m.classList.toggle("on", on); m.textContent = on ? "✓" : ""; }
+    });
+    this.element.querySelectorAll(".o-impronta .o-mark").forEach(m => {
+      const on = this.selImps.has(Number(m.dataset.n));
+      m.classList.toggle("on", on);
+      m.textContent = on ? "✓" : "";
+    });
+    const r = this.element.querySelector(".o-resumen");
+    if (r) r.textContent = this._resumen();
+  }
+  static onMarcarAtributo(event, target) {
+    const k = target.dataset.key;
+    this.selAttrs.has(k) ? this.selAttrs.delete(k) : this.selAttrs.add(k);
+    this._refrescarMarcas();
+  }
+  static onMarcarImpronta(event, target) {
+    const n = Number(target.dataset.n);
+    this.selImps.has(n) ? this.selImps.delete(n) : this.selImps.add(n);
+    this._refrescarMarcas();
+  }
+  /** Clic en un atributo: lo tira al instante (con las improntas marcadas y el extra). */
+  static async onTirarAtributo(event, target) {
+    await this.document.tirar({ atributos: [target.dataset.key], improntas: [...this.selImps].sort(), extra: parseExtra(this.extraTxt) });
+  }
+  /** Botón Tirar 3d10: atributos e improntas marcados. */
+  static async onTirarSeleccion() {
+    await this.document.tirar({ atributos: ATTRS.filter(k => this.selAttrs.has(k)), improntas: [...this.selImps].sort(), extra: parseExtra(this.extraTxt) });
+  }
 
   static async onQuitarImagenCompleta() { await this.document.update({ "system.imagenCompleta": "" }); }
 
@@ -212,6 +268,11 @@ export class CharacterSheet extends OcultosSheet {
 
   _onRender(context, options) {
     super._onRender(context, options);
+    const extra = this.element.querySelector(".o-extra-input");
+    if (extra) {
+      extra.addEventListener("input", e => (this.extraTxt = e.target.value));
+      extra.addEventListener("change", e => e.stopPropagation());
+    }
     this.element.querySelectorAll(".o-chip").forEach(c =>
       c.addEventListener("dragstart", ev => ev.dataTransfer.setData("text/plain", c.dataset.idx)));
     this.element.querySelectorAll(".o-attr[data-key]").forEach(card => {
@@ -244,8 +305,10 @@ export class CharacterSheet extends OcultosSheet {
         ? (game.user.isGM ? "Atributos fijados (como director puedes editarlos)." : "Atributos fijados. Solo el director de juego puede habilitarlos de nuevo.")
         : modoDados ? "Asigna cada resultado de los dados a un atributo: arrástralo, o tócalo y luego toca el atributo."
         : "Reparte 35 puntos entre los 8 atributos (mínimo 1 cada uno), o tira 8d10 una sola vez y asigna los resultados.",
+      puedeRodar: !modoDados, resumen: this._resumen(), extraTxt: this.extraTxt,
+      improntas: [1, 2, 3].map(n => ({ n, texto: s[`impronta${n}`], sel: this.selImps.has(n) })),
       atributos: ATTRS.map((k, i) => ({
-        key: k, icon: ATTR_ICONS[k], value: s.atributos[k],
+        key: k, icon: ATTR_ICONS[k], value: s.atributos[k], sel: this.selAttrs.has(k),
         mod: s.atributos[k] > 0 ? fmt(mod(s.atributos[k])) : "—",
         asignado: modoDados && asig[i] >= 0
       })),

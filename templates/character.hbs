@@ -23,10 +23,10 @@
         </div>
         <div class="o-panel">
           <h3>Improntas</h3>
-          <p class="o-sub">3 fijas para siempre. Dan +3 a la tirada cuando encajan con la escena.</p>
-          <div class="o-impronta"><span>1</span><input type="text" name="system.impronta1" value="{{system.impronta1}}" placeholder="Impronta 1"></div>
-          <div class="o-impronta"><span>2</span><input type="text" name="system.impronta2" value="{{system.impronta2}}" placeholder="Impronta 2"></div>
-          <div class="o-impronta"><span>3</span><input type="text" name="system.impronta3" value="{{system.impronta3}}" placeholder="Impronta 3"></div>
+          <p class="o-sub">3 fijas para siempre. Dan +3 a la tirada cuando encajan con la escena. Marca una para sumarla.</p>
+          {{#each improntas}}
+          <div class="o-impronta"><span>{{n}}</span><input type="text" name="system.impronta{{n}}" value="{{texto}}" placeholder="Impronta {{n}}"><button type="button" class="o-mark {{#if sel}}on{{/if}}" data-action="marcarImpronta" data-n="{{n}}" title="Usar en la tirada (+3)">{{#if sel}}✓{{/if}}</button></div>
+          {{/each}}
         </div>
       </div>
 
@@ -36,15 +36,24 @@
           <p class="o-sub">{{textoAsig}}</p>
           <div class="o-attrs">
             {{#each atributos}}
-            <div class="o-attr" data-key="{{key}}">
-              <div class="o-attr-ico">{{icon}}</div>
-              <div class="o-attr-nom">{{key}}</div>
+            <div class="o-attr {{#if sel}}sel{{/if}}" data-key="{{key}}">
+              {{#if ../puedeRodar}}<button type="button" class="o-mark {{#if sel}}on{{/if}}" data-action="marcarAtributo" data-key="{{key}}" title="Marcar para la tirada">{{#if sel}}✓{{/if}}</button>
+              <button type="button" class="o-attr-roll" data-action="tirarAtributo" data-key="{{key}}" title="Tirar {{key}} ahora"><span class="o-attr-ico">{{icon}}</span><span class="o-attr-nom">{{key}}</span></button>
+              {{else}}<div class="o-attr-ico">{{icon}}</div><div class="o-attr-nom">{{key}}</div>{{/if}}
               <input type="number" min="0" name="system.atributos.{{key}}" value="{{value}}" {{#if ../bloqueado}}readonly{{/if}}>
               <span class="o-mod">{{mod}}</span>
               {{#if asignado}}<button type="button" class="o-undo" data-action="quitarDado" data-key="{{key}}">↩ quitar</button>{{/if}}
             </div>
             {{/each}}
           </div>
+          {{#if puedeRodar}}
+          <div class="o-rollbar">
+            <span class="o-resumen">{{resumen}}</span>
+            <input type="text" class="o-extra-input" placeholder="Extra +1 -2" value="{{extraTxt}}">
+            <button type="button" class="o-btn azul" data-action="tirarSeleccion">🎲 Tirar 3d10</button>
+          </div>
+          <p class="o-sub">Haz clic en un atributo para tirarlo al instante, o márcalos (y las improntas) y pulsa Tirar 3d10.</p>
+          {{/if}}
           {{#unless fijada}}{{#unless modoDados}}<p class="o-nota {{#if sobrePuntos}}sobre{{/if}}">{{puntosUsados}} / {{totalPuntos}} puntos usados</p>{{/unless}}{{/unless}}
           {{#unless fijada}}
           <div class="o-asig">
@@ -73,27 +82,6 @@
           <div class="o-fila"><label>Vida actual</label><input type="number" min="0" max="100" name="system.vida.value" value="{{system.vida.value}}"></div>
         </div>
 
-        <div class="o-grid2">
-          <div class="o-panel">
-            <h3>Arcano</h3>
-            <p class="o-sub">De dónde nace, qué representa y cómo se manifiesta.</p>
-            <textarea name="system.arcanoDescripcion" placeholder="Descripción del Arcano">{{system.arcanoDescripcion}}</textarea>
-            <label>Puntos Arcanos <small>(3/partida, se reinician cada sesión)</small></label>
-            <div class="o-stepper">
-              <button type="button" class="o-btn" data-action="paso" data-path="system.arcanoPuntos" data-delta="-1">-1</button>
-              <input type="number" min="0" name="system.arcanoPuntos" value="{{system.arcanoPuntos}}">
-              <button type="button" class="o-btn" data-action="paso" data-path="system.arcanoPuntos" data-delta="1">+1</button>
-            </div>
-          </div>
-          <div class="o-panel">
-            <h3>Puntos de Eco</h3>
-            <p class="o-sub">3 por partida; se reinician cada sesión. Las casillas 4 y 5 son excedente: si terminas con más de 3 se conserva; con 3 o menos vuelves a 3.</p>
-            <div class="o-eco">
-              {{#each eco}}<label class="o-eco-ck {{#if extra}}extra{{/if}}"><input type="checkbox" {{#if on}}checked{{/if}} data-action="toggleEco" data-index="{{n}}"><span>Eco {{n}}</span></label>{{/each}}
-            </div>
-          </div>
-        </div>
-
         <div class="o-panel">
           <h3>Degradación</h3>
           <p class="o-sub">Cada punto: +1 a un atributo a cambio de −2 en uno o −1 en dos. Admite medios niveles (0,5).</p>
@@ -114,14 +102,35 @@
           {{#if esGM}}<button type="button" class="o-add" data-action="paso" data-path="system.exp" data-delta="5">+5 por sesión (director)</button>{{/if}}
         </div>
         <div class="o-panel">
-          <h3>Aspectos temporales</h3>
-          <p class="o-sub">Hasta 5, disponibles máx. 1 partida.</p>
-          <label>Aspecto temporal 1</label><input type="text" name="system.aspecto1" value="{{system.aspecto1}}">
-          <label>Aspecto temporal 2</label><input type="text" name="system.aspecto2" value="{{system.aspecto2}}">
-          <label>Aspecto temporal 3</label><input type="text" name="system.aspecto3" value="{{system.aspecto3}}">
-          <label>Aspecto temporal 4</label><input type="text" name="system.aspecto4" value="{{system.aspecto4}}">
-          <label>Aspecto temporal 5</label><input type="text" name="system.aspecto5" value="{{system.aspecto5}}">
+          <h3>Puntos de Eco</h3>
+          <p class="o-sub">3 por partida; se reinician cada sesión. Las casillas 4 y 5 son excedente: si terminas con más de 3 se conserva; con 3 o menos vuelves a 3.</p>
+          <div class="o-eco">
+            {{#each eco}}<label class="o-eco-ck {{#if extra}}extra{{/if}}"><input type="checkbox" {{#if on}}checked{{/if}} data-action="toggleEco" data-index="{{n}}"><span>Eco {{n}}</span></label>{{/each}}
+          </div>
         </div>
+        <div class="o-panel o-flex">
+          <h3>Arcano</h3>
+          <p class="o-sub">De dónde nace, qué representa y cómo se manifiesta.</p>
+          <textarea name="system.arcanoDescripcion" placeholder="Descripción del Arcano">{{system.arcanoDescripcion}}</textarea>
+          <label>Puntos Arcanos <small>(3/partida, se reinician cada sesión)</small></label>
+          <div class="o-stepper">
+            <button type="button" class="o-btn" data-action="paso" data-path="system.arcanoPuntos" data-delta="-1">-1</button>
+            <input type="number" min="0" name="system.arcanoPuntos" value="{{system.arcanoPuntos}}">
+            <button type="button" class="o-btn" data-action="paso" data-path="system.arcanoPuntos" data-delta="1">+1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="o-panel">
+      <h3>Aspectos temporales</h3>
+      <p class="o-sub">Hasta 5, disponibles máx. 1 partida.</p>
+      <div class="o-aspectos">
+        <div><label>Aspecto temporal 1</label><input type="text" name="system.aspecto1" value="{{system.aspecto1}}"></div>
+        <div><label>Aspecto temporal 2</label><input type="text" name="system.aspecto2" value="{{system.aspecto2}}"></div>
+        <div><label>Aspecto temporal 3</label><input type="text" name="system.aspecto3" value="{{system.aspecto3}}"></div>
+        <div><label>Aspecto temporal 4</label><input type="text" name="system.aspecto4" value="{{system.aspecto4}}"></div>
+        <div><label>Aspecto temporal 5</label><input type="text" name="system.aspecto5" value="{{system.aspecto5}}"></div>
       </div>
     </div>
 
@@ -130,7 +139,7 @@
       <p class="o-sub">Enfermedad/discapacidad y el −X al atributo que afecta.</p>
       <div data-lista="condiciones">
         {{#each system.condiciones}}
-        <div class="fila o-linea"><input type="text" data-campo="texto" value="{{texto}}" placeholder="Ej: Cojera — Fuerza −1"><button type="button" class="o-btn peligro" data-action="delFila" data-lista="condiciones" data-index="{{@index}}">✕</button></div>
+        <div class="fila o-linea"><textarea class="o-auto" rows="1" data-campo="texto" placeholder="Ej: Cojera — Fuerza −1">{{texto}}</textarea><button type="button" class="o-btn peligro" data-action="delFila" data-lista="condiciones" data-index="{{@index}}">✕</button></div>
         {{/each}}
       </div>
       <button type="button" class="o-add" data-action="addFila" data-lista="condiciones">+ Añadir condición</button>
@@ -156,7 +165,7 @@
       <p class="o-sub">Momentos que marcan un antes y un después.</p>
       <div data-lista="hitos">
         {{#each system.hitos}}
-        <div class="fila o-linea"><input type="text" data-campo="texto" value="{{texto}}" placeholder="Describe el hito"><button type="button" class="o-btn peligro" data-action="delFila" data-lista="hitos" data-index="{{@index}}">✕</button></div>
+        <div class="fila o-linea"><textarea class="o-auto" rows="1" data-campo="texto" placeholder="Describe el hito">{{texto}}</textarea><button type="button" class="o-btn peligro" data-action="delFila" data-lista="hitos" data-index="{{@index}}">✕</button></div>
         {{/each}}
       </div>
       <button type="button" class="o-add" data-action="addFila" data-lista="hitos">+ Añadir hito</button>
@@ -177,7 +186,8 @@
               <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
               <span class="o-lect">{{atributo}}</span>
               <span class="o-lect">+{{bono}}</span>
-              <button type="button" class="o-btn peligro" data-action="delFila" data-lista="armas" data-index="{{index}}">✕</button>
+              <span class="o-acc"><button type="button" class="o-btn rosa" data-action="tirarArma" data-index="{{index}}" title="Tirar ataque">🗡️</button>
+              <button type="button" class="o-btn peligro" data-action="delFila" data-lista="armas" data-index="{{index}}">✕</button></span>
             </div>
             {{/each}}
           </div>
@@ -205,7 +215,7 @@
         </div>
         <div class="o-panel">
           <h3>Calculadora y ataques</h3>
-          <p class="o-sub">La calculadora de tiradas y el ataque con arma están en el panel de la pestaña de chat, disponibles desde cualquier ficha.</p>
+          <p class="o-sub">Pulsa 🗡️ junto a un arma para tirar el ataque. También puedes usar la calculadora de la barra lateral.</p>
         </div>
       </div>
     </div>
