@@ -21,7 +21,7 @@ export class OcultosActor extends foundry.documents.Actor {
   }
 
   /** Tirada estándar: dados + valor del atributo + modificador del atributo + bonos. */
-  async tirar({ titulo = null, subtitulo = [], atributos = [], improntas = [], extra = 0, bono = 0, armaTxt = null } = {}) {
+  async tirar({ titulo = null, subtitulo = [], atributos = [], improntas = [], extra = 0, bono = 0, armaTxt = null, icono = null } = {}) {
     const mods = this.system.mods ?? {};
     const atr = this.system.atributos ?? {};
     const detalleAtr = atributos.map(k => ({ k, v: atr[k] ?? 0, m: mods[k] ?? 0 }));
@@ -34,7 +34,7 @@ export class OcultosActor extends foundry.documents.Actor {
     const res = clasificar(dados, roll.total, null);
     const esPJ = this.system.eco !== undefined;
     await this._publicar({
-      rolls: [roll],
+      rolls: [roll], icono,
       titulo: titulo ?? (atributos.length ? atributos.join(" + ") : "Tirada de 3d10"),
       subtitulo: subtitulo.length ? subtitulo : nombresImp,
       total: roll.total, modificador: modTotal,
@@ -67,7 +67,7 @@ export class OcultosActor extends foundry.documents.Actor {
     const clave = ATTR_CLAVE[cat.atributo];
     await this.tirar({
       titulo: a.nombre || "Arma", subtitulo: ["Ataque con arma"],
-      atributos: this.system.mods ? [clave] : [], bono: cat.bono, armaTxt: `${a.categoria} ${fmt(cat.bono)}`
+      atributos: this.system.mods ? [clave] : [], bono: cat.bono, armaTxt: `${a.categoria} ${fmt(cat.bono)}`, icono: a.icono || null
     });
   }
 

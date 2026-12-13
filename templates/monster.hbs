@@ -35,6 +35,8 @@
     <div data-lista="armas">
       {{#each armas}}
       <div class="fila o-arma mon">
+        <button type="button" class="o-arma-ico" data-action="elegirIconoArma" data-index="{{index}}" title="Elegir icono">{{#if icono}}<img src="{{icono}}" alt="">{{else}}<span>⚔</span>{{/if}}</button>
+        <input type="hidden" data-campo="icono" value="{{icono}}">
         <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre del arma">
         <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
         <span class="o-lect">+{{bono}}</span>

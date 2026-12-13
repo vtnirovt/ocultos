@@ -178,10 +178,12 @@
       <div class="o-col">
         <div class="o-panel">
           <h3>Armas</h3>
-          <div class="o-cab-arma"><span>Nombre</span><span>Categoría</span><span>Atributo</span><span>Bono</span><span></span></div>
+          <div class="o-cab-arma"><span></span><span>Nombre</span><span>Categoría</span><span>Atributo</span><span>Bono</span><span></span></div>
           <div data-lista="armas">
             {{#each armas}}
             <div class="fila o-arma">
+              <button type="button" class="o-arma-ico" data-action="elegirIconoArma" data-index="{{index}}" title="Elegir icono">{{#if icono}}<img src="{{icono}}" alt="">{{else}}<span>⚔</span>{{/if}}</button>
+              <input type="hidden" data-campo="icono" value="{{icono}}">
               <input type="text" data-campo="nombre" value="{{nombre}}" placeholder="Nombre del arma">
               <select data-campo="categoria">{{#each opciones}}<option value="{{k}}" {{#if sel}}selected{{/if}}>{{k}}</option>{{/each}}</select>
               <span class="o-lect">{{atributo}}</span>
@@ -228,6 +230,14 @@
       <p class="o-sub">Los vínculos más importantes con otros personajes. Cada 100 LP sube 1 nivel (máx. 5).</p>
       {{#each lazos}}
       <div class="o-lazo">
+        <div class="o-lazo-img">
+          <div class="o-lazo-foto" data-action="elegirImagenLazo" data-key="{{key}}" title="Elegir imagen">{{#if imagen}}<img src="{{imagen}}" alt="">{{else}}<span>🖼</span>{{/if}}</div>
+          <div class="o-lazo-btns">
+            <button type="button" class="o-btn" data-action="elegirActorLazo" data-key="{{key}}" title="Usar el avatar de una ficha">👤</button>
+            {{#if imagen}}<button type="button" class="o-btn peligro" data-action="quitarImagenLazo" data-key="{{key}}" title="Quitar imagen">✕</button>{{/if}}
+          </div>
+        </div>
+        <div class="o-lazo-cuerpo">
         <div class="o-lazo-top">
           <input type="text" name="system.lazos.{{key}}.nombre" value="{{nombre}}" placeholder="Nombre del vínculo">
           <span class="o-corazones">{{#each hearts}}<span class="o-corazon {{#if this}}on{{/if}}">♥</span>{{/each}} <small>Nivel {{nivel}}</small></span>
@@ -243,6 +253,7 @@
               <button type="button" class="o-btn" data-action="ajustarLp" data-key="{{key}}" data-signo="-1">−</button>
             </div>
           </div>
+        </div>
         </div>
       </div>
       {{/each}}

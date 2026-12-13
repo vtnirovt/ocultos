@@ -17,7 +17,7 @@ const fila = (etq, valor) => `<div class="ot-fila"><span>${esc(etq)}</span><span
 export function tarjetaTirada({
   titulo, subtitulo = [], total = null, modificador = null,
   atributos = [], improntas = [], extra = null, arma = null, filas = [],
-  dados = [], usados = null, res = null, regla = "", aspecto = null, eco = null
+  dados = [], usados = null, res = null, regla = "", aspecto = null, eco = null, icono = null
 }) {
   const chips = dados.map((d, i) => `<i class="ot-dado ${!usados || usados.has(i) ? "usado" : ""}">${esc(d)}</i>`).join("");
   const subs = subtitulo.filter(Boolean);
@@ -38,7 +38,7 @@ export function tarjetaTirada({
     eco ? `<div class="ot-eco">${esc(eco)}</div>` : ""
   ].join("");
   return `<div class="dice-roll ocultos-tirada ${res?.cls ?? ""}">
-    <div class="ot-cab"><div class="ot-titulo">${esc(titulo)}</div>${subs.length ? `<div class="ot-sub">${subs.map(esc).join(" · ")}</div>` : ""}</div>
+    <div class="ot-cab">${icono ? `<img class="ot-ico" src="${esc(icono)}" alt="">` : ""}<div class="ot-titulo">${esc(titulo)}</div>${subs.length ? `<div class="ot-sub">${subs.map(esc).join(" · ")}</div>` : ""}</div>
     <hr class="ot-sep">
     ${cuerpo}
     ${avisos ? `<hr class="ot-sep">${avisos}` : ""}

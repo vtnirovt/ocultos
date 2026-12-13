@@ -27,14 +27,14 @@ export function estadoVida(v) {
 const texto = (initial = "") => new StringField({ required: true, blank: true, initial });
 const entero = (initial = 0, min = 0, max = undefined) =>
   new NumberField({ required: true, nullable: false, integer: true, initial, min, max });
-const armasField = () => new ArrayField(new SchemaField({ nombre: texto(), categoria: texto("Melee ligero") }));
+const armasField = () => new ArrayField(new SchemaField({ nombre: texto(), categoria: texto("Melee ligero"), icono: texto() }));
 const listaTexto = () => new ArrayField(new SchemaField({ texto: texto() }));
 
 export class CharacterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const atributos = {};
     ATTRS.forEach(k => (atributos[k] = entero(0, 0)));
-    const lazo = () => new SchemaField({ nombre: texto(), concepto: texto(), lp: entero(0, 0) });
+    const lazo = () => new SchemaField({ nombre: texto(), concepto: texto(), lp: entero(0, 0), imagen: texto(), actorId: texto() });
     return {
       jugador: texto(), edad: texto(), raza: texto(), concepto: texto(), imagenCompleta: texto(),
       impronta1: texto(), impronta2: texto(), impronta3: texto(),

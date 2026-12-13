@@ -475,3 +475,25 @@ textarea.o-auto { resize: none; overflow: hidden; min-height: 34px; margin: 0; f
 
 /* ===== Imágenes: se adaptan para caber enteras en su casilla ===== */
 .o-avatar img { object-fit: contain; object-position: center; }
+
+/* ===== Combate: columnas del mismo tamaño ===== */
+.o-grid-comb { grid-template-columns: 1fr 1fr; }
+
+/* ===== Icono de las armas ===== */
+.o-cab-arma, .o-grid-comb .o-arma { grid-template-columns: 36px 1.4fr 1fr .7fr .4fr 76px; }
+.o-arma.mon { grid-template-columns: 36px 1.4fr 1fr .4fr auto; }
+.o-arma-ico { width: 34px; height: 34px; padding: 0; border-radius: 8px; border: 1px solid var(--card-border); background: var(--card); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; color: var(--ink-dim); font-size: 15px; line-height: 1; }
+.o-arma-ico:hover { border-color: var(--gold); }
+.o-arma-ico img { width: 100%; height: 100%; object-fit: contain; }
+.ocultos-tirada .ot-ico { display: block; width: 34px; height: 34px; object-fit: contain; margin: 0 auto 4px; border: none; }
+
+/* ===== Imagen de los lazos ===== */
+.o-lazo { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 12px; align-items: start; }
+.o-lazo-img { display: flex; flex-direction: column; gap: 6px; }
+.o-lazo-foto { width: 78px; height: 78px; border-radius: 10px; border: 1px solid var(--card-border); background: linear-gradient(160deg, #1a2150, #0c0f22); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; font-size: 22px; color: var(--ink-dim); }
+.o-lazo-foto:hover { border-color: var(--gold); }
+.o-lazo-foto img { width: 100%; height: 100%; object-fit: contain; }
+.o-lazo-btns { display: flex; gap: 4px; }
+.o-lazo-btns .o-btn { flex: 1; padding: 4px 0; text-align: center; }
+.o-lazo-cuerpo { min-width: 0; }
+@media (max-width: 560px) { .o-lazo { grid-template-columns: 1fr; } }

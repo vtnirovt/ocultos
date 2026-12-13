@@ -4,13 +4,14 @@ const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
 const FILA_NUEVA = {
-  armas: { nombre: "", categoria: "Melee ligero" },
+  armas: { nombre: "", categoria: "Melee ligero", icono: "" },
   tiradas: { nombre: "", formula: "" },
   hitos: { texto: "" },
   condiciones: { texto: "" },
   diario: { fecha: "", texto: "" }
 };
 
+const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const parseExtra = txt => (String(txt || "").replace(/−/g, "-").match(/[+-]?\d+/g) || []).reduce((a, n) => a + parseInt(n, 10), 0);
 
 /** Los cuadros de texto de las listas crecen hacia abajo según el contenido. */
@@ -34,6 +35,7 @@ class OcultosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       paso: OcultosSheet.onPaso,
       ajusteVida: OcultosSheet.onAjusteVida,
       tirarArma: OcultosSheet.onTirarArma,
+      elegirIconoArma: OcultosSheet.onElegirIconoArma,
       tirarLibre: OcultosSheet.onTirarLibre
     }
   };
@@ -87,6 +89,18 @@ class OcultosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.document.update({ "system.vida.value": nuevo });
   }
 
+  /** Elige el icono de un arma en la galería de archivos de Foundry. */
+  static async onElegirIconoArma(event, target) {
+    const i = Number(target.dataset.index);
+    const armas = this.document.system.toObject().armas;
+    if (!armas[i]) return;
+    const FP = foundry.applications.apps.FilePicker.implementation;
+    new FP({
+      type: "image", current: armas[i].icono || "icons/weapons",
+      callback: path => { armas[i].icono = path; this.document.update({ "system.armas": armas }); }
+    }).render(true);
+  }
+
   static async onTirarArma(event, target) { await this.document.atacar(Number(target.dataset.index)); }
   static async onTirarLibre(event, target) {
     const t = this.document.system.tiradas[Number(target.dataset.index)];
@@ -122,7 +136,7 @@ class OcultosSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       armas: sys.armas.map((a, index) => {
         const cat = CATEGORIAS[a.categoria] ?? CATEGORIAS["Melee ligero"];
         return {
-          index, nombre: a.nombre, atributo: cat.atributo, bono: cat.bono,
+          index, nombre: a.nombre, icono: a.icono, atributo: cat.atributo, bono: cat.bono,
           opciones: Object.keys(CATEGORIAS).map(k => ({ k, sel: k === a.categoria }))
         };
       })
@@ -135,6 +149,9 @@ export class CharacterSheet extends OcultosSheet {
   static DEFAULT_OPTIONS = {
     actions: {
       toggleEco: CharacterSheet.onToggleEco,
+      elegirImagenLazo: CharacterSheet.onElegirImagenLazo,
+      elegirActorLazo: CharacterSheet.onElegirActorLazo,
+      quitarImagenLazo: CharacterSheet.onQuitarImagenLazo,
       marcarAtributo: CharacterSheet.onMarcarAtributo,
       marcarImpronta: CharacterSheet.onMarcarImpronta,
       tirarAtributo: CharacterSheet.onTirarAtributo,
@@ -196,6 +213,37 @@ export class CharacterSheet extends OcultosSheet {
   }
 
   static async onQuitarImagenCompleta() { await this.document.update({ "system.imagenCompleta": "" }); }
+
+  /* ---------- Imagen de los lazos ---------- */
+  static async onElegirImagenLazo(event, target) {
+    const key = target.dataset.key;
+    const FP = foundry.applications.apps.FilePicker.implementation;
+    new FP({
+      type: "image", current: this.document.system.lazos[key].imagen || "",
+      callback: path => this.document.update({ [`system.lazos.${key}.imagen`]: path, [`system.lazos.${key}.actorId`]: "" })
+    }).render(true);
+  }
+  /** Usa el avatar de otra ficha (se mantiene actualizado si esa ficha cambia de avatar). */
+  static async onElegirActorLazo(event, target) {
+    const key = target.dataset.key;
+    const actores = game.actors.filter(a => a.id !== this.document.id && a.testUserPermission(game.user, "LIMITED"));
+    if (!actores.length) return ui.notifications.warn("No hay otras fichas que puedas ver.");
+    const content = `<div class="ocultos-dialogo"><label>Ficha</label>
+      <select name="actor">${actores.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select></div>`;
+    const data = await foundry.applications.api.DialogV2.prompt({
+      window: { title: "Usar el avatar de una ficha" }, content, rejectClose: false,
+      ok: { label: "Usar", callback: (ev, btn) => new foundry.applications.ux.FormDataExtended(btn.form).object }
+    });
+    const a = data?.actor ? game.actors.get(data.actor) : null;
+    if (!a) return;
+    const cambios = { [`system.lazos.${key}.actorId`]: a.id, [`system.lazos.${key}.imagen`]: a.img };
+    if (!this.document.system.lazos[key].nombre) cambios[`system.lazos.${key}.nombre`] = a.name;
+    await this.document.update(cambios);
+  }
+  static async onQuitarImagenLazo(event, target) {
+    const key = target.dataset.key;
+    await this.document.update({ [`system.lazos.${key}.imagen`]: "", [`system.lazos.${key}.actorId`]: "" });
+  }
 
   /* ---------- Eco / Lazos ---------- */
   static async onToggleEco(event, target) {
@@ -318,7 +366,9 @@ export class CharacterSheet extends OcultosSheet {
       eco: [1, 2, 3, 4, 5].map(n => ({ n, on: s.eco >= n, extra: n > 3 })),
       lazos: [1, 2, 3, 4, 5].map(i => {
         const l = s.lazos[`lazo${i}`];
+        const ficha = l.actorId ? game.actors.get(l.actorId) : null;
         return { key: `lazo${i}`, nombre: l.nombre, concepto: l.concepto, lp: l.lp, nivel: l.nivel,
+          imagen: ficha?.img || l.imagen, deFicha: !!ficha,
           hearts: [1, 2, 3, 4, 5].map(h => h <= l.nivel) };
       })
     });
