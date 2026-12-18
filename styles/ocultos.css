@@ -497,3 +497,13 @@ textarea.o-auto { resize: none; overflow: hidden; min-height: 34px; margin: 0; f
 .o-lazo-btns .o-btn { flex: 1; padding: 4px 0; text-align: center; }
 .o-lazo-cuerpo { min-width: 0; }
 @media (max-width: 560px) { .o-lazo { grid-template-columns: 1fr; } }
+
+/* ===== Tarjeta de atributo: icono en círculo y resaltado del cuadro completo ===== */
+.o-attr { text-align: center; padding: 12px 10px 10px; transition: border-color .15s, background .15s; }
+.o-attr-roll { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0 0 6px; cursor: pointer; }
+.o-attr-roll:focus, .o-attr-roll:focus-visible, .o-attr-roll:active { outline: none; box-shadow: none; background: none; }
+.o-attr-ico { width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; background: rgba(79,124,255,.18); display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1; }
+.o-attr-nom { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--ink-dim); }
+.o-attr:has(.o-attr-roll:hover) { border-color: var(--gold); }
+.o-attr-roll:hover .o-attr-nom { color: var(--gold); }
+.o-attr.sel { border-color: var(--gold); background: rgba(217,178,92,.08); box-shadow: 0 0 0 1px rgba(217,178,92,.45) inset; }
